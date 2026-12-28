@@ -1,0 +1,20 @@
+workflows:
+  unsigned-ipa:
+    name: Build unsigned IPA
+    instance_type: macos_m1
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Build unsigned IPA
+        script: |
+          chmod +x ./build.sh ./scripts/*.sh
+          ./build.sh
+    artifacts:
+      - build/*.ipa
