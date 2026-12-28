@@ -137,8 +137,17 @@
     // Check for range support
     NSString* range = [response valueForHTTPHeaderField:@"Accept-Ranges"];
     if (![range isEqualToString:@"bytes"]) {
-        log(@"Server does not support range requests!");
-        return err(@"Server does not support range requests!");
+        // Some CDNs omit Accept-Ranges on HEAD but still honour a ranged GET.
+        // Probe one byte before rejecting the image, so a proxy or CDN edge
+        // that hides the header does not turn into a fatal download failure.
+        NSError* probeError = nil;
+        NSData* probe = [self _getBytesInRange:NSMakeRange(0, 1)
+                                        error:&probeError];
+        if (!probe || probe.length != 1) {
+            log(@"Server does not support range requests!");
+            return probeError ?: err(@"Server does not support range requests!");
+        }
+        log(@"Accept-Ranges missing; ranged GET probe succeeded");
     }
 
     self->_size = response.expectedContentLength;

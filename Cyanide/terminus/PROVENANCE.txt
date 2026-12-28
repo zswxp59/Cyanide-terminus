@@ -1,39 +1,79 @@
 Original work: https://github.com/Revealer-team/Terminus
-commit: 0d8a8480d589a60210fd8b4d599d2b688916bd49
+commit: ab98ffe002422df52f26d3480f6e839ac982f51f
 license: GPL-3.0, see LICENSE-Terminus-GPL-3.0.txt and NOTICE-Terminus.txt
 
-Files not listed here are unchanged from that commit. All changes were made on
-or after 2026-12-26; the Git history has the date and content of each one.
+This is Cyanide's vendored copy of upstream Terminus. Cyanide does not compile
+upstream's demo, tools, tests or src directories. Files not listed here are
+unchanged from the commit above. All changes were made on or after 2026-12-26;
+the Git history has the date and content of each one.
 
 Modified in Cyanide (sources/):
-- kaslr/kaslr_slide.c: per-device memory headroom, and a capped, gentler memory
-  hold on 8 GB iPhones (Terminus PRs #33, #34 and #36).
-- krw/krw.m: an exact 0x1a0-byte CYANIDE_VM_STATISTICS64 shim, so the tree
-  builds with the iOS 26.2 SDK; small-value writes on A13; the 24A94232 kernelcache; bulk session,
-  pointer-tag and per-device model-load changes.
-- krw/krw_api.m: exact writes no longer use the stable socket carrier.
-- krw/target_profile.h, krw/target_profile.m: more device profiles, mostly from
-  Terminus pull requests, and a per-profile caller procedure plane (PR #27).
-  Each profile's comment names its source.
+- kaslr/kaslr_slide.c: per-device memory headroom and a capped, gentler memory
+  hold on 8 GB iPhones (Terminus PRs #33, #34 and #36), rebased onto upstream's
+  kernel-layout derivation.
+- krw/krw.m: iOS 27 0x1a0-byte vm_statistics64 shim; kernelcache download
+  retry with the grabber's last error; the 24A94232 -> 24A94425 image alias;
+  the S9 one-map carrier store proof and completed-load acceptance.
+- krw/krw_ane_read.m, krw/krw_bulk.m: the same 0x1a0-byte shim. krw_bulk.m
+  also restores both host_statistics64 output pointers before its first prime
+  and verifies/repairs the primary pointer after the H18 freeze.
+- krw/krw_ane_write.m: S9 completed-load acceptance and the H12/A13 clean
+  small-value write route.
+- krw/krw_private.m: exact writes deliberately bypass the stable socket
+  carrier, as they do in Cyanide's pre-upstream core.
+- krw/krw.h: old capability bits retained as compile-time compatibility for
+  Cyanide's legacy RemoteCall overlay. Upstream krw_init no longer reports
+  them.
+- krw/krw_internal.h: the S9 proof state and the shared H12 write predicate.
+- krw/target_profile.h, krw/target_profile.m: reduced to Cyanide's 108-row
+  machine/build -> identifier manifest. Upstream no longer has a per-target
+  kernel layout table; KRW now derives the carrier at runtime.
+- third_party/libgrabkernel2/include/grabkernel.h,
+  third_party/libgrabkernel2/src/grabkernel.m: grab_kernelcache_last_error().
+  Its LICENSE files are renamed to LICENSE-libgrabkernel2 and LICENSE-partial.
 
-Moved from demo/app/remotecall/ to sources/krw/ and modified:
-- duo_milestone.h, duo_milestone.m: persistent SpringBoard sessions, more
-  devices, logging, timing and time limits.
-- duo_milestone.h, duo_milestone.m: also a main-thread hold limit and a stop when
-  SpringBoard exits.
-- duo_milestone.m: the dummy thread is hidden from CPU accounting while its mutex
-  is held, so power monitoring cannot deadlock with it.
-- duo_worker_io.m: time limits and stall handling.
-- offsets_24a94425.h: more devices. The iPhone Air addresses for 24A446 are from
-  https://github.com/Cheese333334/terminus-iphone-air (GPL-3.0).
-Moved without changes: duo_worker_io.h
+Added to sources/krw/ (Cyanide-owned, not from this upstream commit):
+- build_alias.h: maps iOS 27.0/27.0.1 builds whose kernels are identical.
+- cy_vm_stats.h: the iOS 26.2-SDK-compatible vm_statistics64 declaration.
+- rc_layout.h, rc_layout.m: upstream demo/app/demo_target.{h,m}, renamed and
+  modified for Cyanide. The live resolver derives the process, task, thread,
+  thread_ro, TRO and IPC layout from the kernelcache-provided PID-hash
+  descriptor and the decoded RemoteCall stack layout. On a 42-bit kernel the
+  Duo entry point now requires this resolved layout and the active socket
+  carrier before touching the target. The same file provides the shared
+  effective legacy offset table: the live fields overwrite the per-device
+  table for both 39- and 42-bit kernels where upstream proves them, while
+  fields upstream does not derive (VM/pmap, uthread, sigacts, CPU accounting)
+  retain the legacy values. The legacy table expects an unslid PID-hash
+  address, so the runtime descriptor has the boot slide removed.
+- duo_milestone.h, duo_milestone.m, duo_worker_io.h, duo_worker_io.m:
+  Cyanide's persistent SpringBoard general-session overlay. Upstream's newer
+  RemoteCall orchestration engine and 39-bit Legacy RemoteCall path are not
+  compiled into Cyanide in this Beta 5 pass. The overlay retains Cyanide's
+  general session, probes, MTE pointer handling, A13 TRO handling, watchdogs,
+  hold limits and CPU-accounting hide. It was updated for upstream's
+  single-call krw_init, private bulk API and socket carrier: the legacy worker
+  does not open a bulk overlay on a socket target and routes its old max writes
+  through exact writes. On 42-bit kernels the worker uses upstream's
+  generalized TRO stack-signature search instead of a fixed saved-SP offset;
+  the validated 39-bit compatibility path is retained. The 39/42-bit pointer
+  width and MTE decision now prefer
+  the live resolver's kernel_va_bits. A13 SpringBoard sessions fail closed.
+  From upstream's newer Duo engine Cyanide took the null-port exception-action
+  teardown, the thread_ro exception-action port verification, the cleared-action
+  provenance check and the target machine-flag restore. A normal successful
+  one-shot or general-session end now clears the handler through XNU and does
+  not need a reboot when the clear and flag restore are proved.
+- offsets_24a94425.h: the legacy per-device RemoteCall offset table used by
+  the overlay above and by Cyanide's TaskRop layer. Its accessor now returns
+  the shared effective table that can be overlaid by rc_layout.m.
 
-Added to resources/:
-- zero_h18_s10_template.hwx: zero_h18_template.hwx with the HWX header
-  cpu-subtype word changed from 11 to 10. Everything else is byte-identical.
-- read_s9_template.hwx, zero_s9_h18.hwx: from Terminus pull requests.
-- zero_s10_template.hwx: added with Beta 1.
-- zero_s9_template.hwx: from github.com/C4rl0sG/Cyanide-terminus-16-pro-max.
+Resources:
+- The resource set now matches upstream main: read_h12, read_h13, read_s6,
+  read_s9, read_template, write_exact6, write_max, zero_h12, zero_h18,
+  zero_s6, zero_s9 and zero_template.
+- Removed Cyanide duplicates/redundant retargeted copies:
+  zero_h18_s10_template.hwx, zero_s10_template.hwx and zero_s9_h18.hwx.
 
 Renamed:
 - LICENSE.txt to LICENSE-Terminus-GPL-3.0.txt
@@ -42,9 +82,13 @@ Renamed:
 
 Outside this folder, these Cyanide files adapt parts of Terminus's RemoteCall
 demo (demo/app/): Cyanide/TaskRop/RemoteCall.m, Thread.m, Thread.h and VM.m, and
-Cyanide/kexploit/kutils.m. Cyanide/kexploit/terminus_sbx.m adapts Terminus's
-sandbox_token.m sandbox-extension token method (via 34306/FilzaJailed27,
-terminus/krw/sandbox_token.m; original idea by CrazyMind90) and its APFS inode
-owner-write pattern, using Cyanide's terminus_backend_* KRW interface so it
-also works when the KRW carrier lives in the persistence helper. Those parts
-remain under GPL-3.0.
+Cyanide/kexploit/kutils.m. Cyanide/kexploit/terminus_duo_selftest.m exposes the
+layout-only self-test used to validate the resolver without installing a
+handler; Cyanide/SettingsViewController.m wires it to the hidden
+-TerminusLayoutSelfTest launch argument. Cyanide/kexploit/terminus_sbx.m adapts Terminus's
+sandbox_token.m sandbox-extension token method (via FilzaJailed27 by Huy Nguyen,
+Little_34306, under terminus/krw/sandbox_token.m; original idea by CrazyMind90;
+FilzaJailed27 credits Duy Tran, khanhduytran0, for the sandbox hook token) and
+its APFS inode owner-write pattern, using Cyanide's terminus_backend_* KRW
+interface so it also works when the KRW carrier lives in the persistence helper.
+Those parts remain under GPL-3.0.

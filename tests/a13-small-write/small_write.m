@@ -1,5 +1,7 @@
-// Runs the real write code against simulated A13 store primitives.
+// Runs the real H12 write code against simulated A13 store primitives.
 #import "krw.m"
+#import "krw_ane_write.m"
+#import "krw_bulk.m"
 
 @implementation KRWTransport // never loads anything here
 @end
@@ -9,7 +11,9 @@ static BOOL gDropMax;         // the final store never lands
 static const uint64_t kTarget = 0xffffffe1d64497c8ULL;
 
 @implementation KRWContext (Test)
-- (void)useProfile:(const KRWTargetProfile *)p { _profile = p; _bulkReadSessionActive = YES; _bulkReadAckReady = YES; self.ready = YES; }
+- (void)useTarget:(const KRWTarget *)p {
+    _target = *p; _bulk.active = YES; _bulk.ackReady = YES; self.ready = YES;
+}
 @end
 
 @interface FakeA13 : KRWContext @end
@@ -32,19 +36,21 @@ static const uint64_t kTarget = 0xffffffe1d64497c8ULL;
     memcpy(o, &gMemory, s);
     return YES;
 }
-- (BOOL)waitForBulkReadValue:(uint64_t)v atAddress:(uint64_t)a phase:(NSString *)p error:(NSError **)e {
+- (BOOL)waitForBulkReadValue:(uint64_t)v atAddress:(uint64_t)a error:(NSError **)e {
     return gMemory == v;
 }
-- (void)releaseObservedLoadResult:(KRWModelLoadResult *)r phase:(NSString *)p {}
+- (void)releaseObservedLoadResult:(KRWModelLoadResult *)r {}
 @end
 
 int main(void) { @autoreleasepool {
-    KRWTargetProfile a13 = {0};
-    a13.identifier = "test"; a13.readTemplate = "read_h12_template";
-    a13.hwxCPUSubtype = 3; a13.zeroMapCount = 1; a13.bulkReadCount = 4; a13.bulkReadAckCount = 12;
-    a13.capabilities = KRWCapabilityArbitraryMappedWrite | KRWCapabilityTransientZeroWrite;
+    KRWTarget a13 = {0};
+    a13.hwxCPUSubtype = 3; a13.zeroMapCount = 1;
+    a13.transientZeroWrite = YES;
+    a13.readTemplate = "read_h12_template";
+    a13.zeroTemplate = "zero_h12_template";
+    a13.bulkReadCount = 4; a13.bulkReadAckCount = 12;
     FakeA13 *k = class_createInstance([FakeA13 class], 0);
-    [k useProfile:&a13];
+    [k useTarget:&a13];
     int bad = 0;
     const uint64_t values[] = {2, 0x304, 0x73ed, 0, 0x1900000000, 0x200001000000f503, 0xffffffe1d64497c8, UINT64_MAX};
     for (size_t i = 0; i < sizeof(values) / sizeof(*values); ++i) for (int observed = 0; observed < 2; ++observed) {

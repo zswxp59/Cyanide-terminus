@@ -1,6 +1,17 @@
 #import <Foundation/Foundation.h>
+#import "target.h"
 
 NS_ASSUME_NONNULL_BEGIN
+
+// Identifies the model behavior that the transport must account for. Read
+// models have a different retry rule during socket-carrier setup because a
+// rejected load can still complete its mapped store.
+typedef NS_ENUM(NSUInteger, KRWModelOperation) {
+    KRWModelOperationZero,
+    KRWModelOperationMaximum,
+    KRWModelOperationExactWrite,
+    KRWModelOperationRead,
+};
 
 @interface KRWModelLoadResult : NSObject
 @property(nonatomic) BOOL loaded;
@@ -8,28 +19,18 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic) uint64_t programHandle;
 @property(nonatomic) uint32_t numInputs;
 @property(nonatomic) uint32_t numOutputs;
-@property(nonatomic) uint64_t loadDurationNS;
-@property(nonatomic, copy) NSString *tag;
-@property(nonatomic, copy) NSString *modelFilename;
 @property(nonatomic, copy) NSString *errorChain;
 @property(nonatomic, strong, nullable) NSError *loadError;
 @end
 
 @interface KRWTransport : NSObject
 
-@property(nonatomic, readonly) unsigned int qos;
-
-- (BOOL)startWithError:(NSError **)error;
+- (BOOL)startForTarget:(const KRWTarget *)target error:(NSError **)error;
 - (nullable KRWModelLoadResult *)loadModelData:(NSData *)data
-                                           tag:(NSString *)tag
+                                     operation:(KRWModelOperation)operation
                                          error:(NSError **)error;
 - (BOOL)acknowledgeObservedLoadResult:(KRWModelLoadResult *)result
                                 error:(NSError **)error;
-- (void)beginBufferedJournal;
-- (void)endBufferedJournal;
-- (void)beginBatchedJournal;
-- (void)checkpointBatchedJournal;
-- (void)endBatchedJournal;
 - (void)setStopReadRetriesAfterObservedStore:(BOOL)enabled;
 - (BOOL)drainPendingUnloadsWithTimeout:(NSTimeInterval)timeout
                                  error:(NSError **)error;

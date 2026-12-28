@@ -1,30 +1,51 @@
 #!/usr/bin/env python3
-"""Terminus profiles use carriers that fit their ANE driver, and ship them intact."""
+"""Terminus derives carriers dynamically; shipped model templates must stay intact.
+
+Upstream removed the per-target static carrier table. The KRW target plan now
+comes from the exact kernelcache plus the live ANE subtype, and the sealed HWX
+files in target.m are the only model identities left to check. Cyanide keeps a
+small machine/build identifier manifest for its own offset allowlist.
+"""
 import hashlib, pathlib, re, sys
 SRC = pathlib.Path(__file__).resolve().parents[2] / "Cyanide" / "terminus"
-text = (SRC / "sources/krw/target_profile.m").read_text()
-# Known broken; tests/ios27-layouts checks that Cyanide does not admit them.
-BLOCKED = {"iphone12,1-24A446", "iphone12,3-24A446", "iphone12,5-24A446", "iphone12,8-24A446"}
+TARGET = (SRC / "sources/krw/target.m").read_text()
+IDENTITIES = (SRC / "sources/krw/target_profile.m").read_text()
 bad = 0
-for block in re.split(r"(?=\.identifier = \")", text)[1:]:
-    name = re.match(r'\.identifier = "([^"]+)', block)[1]
-    get = lambda key: (re.search(rf'\.{key} =\s*"?([^",\s]+)', block) or [0, "0"])[1]
-    wrong = []
-    # The driver with the result at plane 93 needs the two-map zero and composed writes.
-    if get("writeLowPlane") == "93":
-        if get("zeroMapCount") != "2": wrong.append("needs a two-map zero")
-        if "KRWCapabilityTransientZeroWrite" not in block: wrong.append("needs composed writes")
-        if (get("readSinkLowPlane"), get("readPostObjectLinkOffset")) != ("237", "0x2710"): wrong.append("read planes")
-    if ("KRWCapabilityTransientZeroWrite" in block) == ("KRWCapabilityNoTargetZero" in block) and "ArbitraryMappedWrite" in block:
-        wrong.append("claims both or neither write route")
-    for kind in ("read", "write", "exactWrite", "zero"):
-        file = SRC / "resources" / (get(kind + "Template") + ".hwx")
-        if not file.is_file(): wrong.append(f"{file.name} missing"); continue
-        data = file.read_bytes()
-        if (len(data), hashlib.sha256(data).hexdigest()) != (int(get(kind + "TemplateSize")), get(kind + "TemplateSHA256")):
-            wrong.append(f"{file.name} size or hash")
-    if wrong and name in BLOCKED:
-        print("skip", name, "not admitted:", ", ".join(wrong)); continue
-    bad += bool(wrong)
-    print("FAIL" if wrong else "ok  ", name, ", ".join(wrong))
+
+templates = {}
+for block in re.findall(r'static const KRWTemplate \w+ = \{(.*?)\};', TARGET, re.S):
+    name = re.search(r'"([^"]+)"', block)[1]
+    size = int(re.search(r',\s*(\d+)\s*,', block)[1])
+    sha = re.search(r'"([0-9a-f]{64})"', block)[1]
+    templates[name] = (size, sha)
+
+required = {
+    "read_template", "read_h12_template", "read_h13_template", "read_s6_template",
+    "read_s9_template", "write_max_template", "write_exact6_template",
+    "zero_template", "zero_h12_template", "zero_h18_template",
+    "zero_s6_template", "zero_s9_template",
+}
+for name, (size, sha) in sorted(templates.items()):
+    file = SRC / "resources" / (name + ".hwx")
+    if not file.is_file():
+        print("FAIL", name, "missing"); bad += 1; continue
+    data = file.read_bytes()
+    ok = (len(data), hashlib.sha256(data).hexdigest()) == (size, sha)
+    print("ok  " if ok else "FAIL", name, f"{len(data)} bytes")
+    bad += not ok
+bad += required != set(templates)
+for name in sorted(required ^ set(templates)):
+    print("FAIL template set mismatch:", name)
+
+# Identity rows must be unique machine/build pairs with the canonical name.
+rows = re.findall(r'\.identifier = "([^"]+)", \.machine = "([^"]+)", \.build = "([^"]+)"', IDENTITIES)
+seen = set()
+for ident, machine, build in rows:
+    key = (machine, build)
+    ok = key not in seen and ident.startswith(machine.lower() + "-" + build)
+    seen.add(key)
+    if not ok:
+        print("FAIL identity", ident, machine, build); bad += 1
+print("ok  " if len(rows) == 108 == len(seen) else "FAIL", f"{len(rows)} identity rows")
+bad += len(rows) != 108 or len(seen) != 108
 sys.exit(bool(bad))

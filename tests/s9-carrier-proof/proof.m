@@ -19,7 +19,9 @@ kern_return_t fake_host_statistics64(host_t h, host_flavor_t f, host_info64_t ou
 }
 
 @implementation KRWContext (Test)
-- (void)useProfile:(const KRWTargetProfile *)p { _profile = p; self.ready = YES; }
+- (void)useTarget:(const KRWTarget *)p slide:(uint64_t)slide {
+    _target = *p; self.slide = slide; self.ready = YES;
+}
 - (BOOL)accepts { return _acceptsS9CompletedLoad; }
 @end
 
@@ -31,24 +33,24 @@ kern_return_t fake_host_statistics64(host_t h, host_flavor_t f, host_info64_t ou
     if (lands) memcpy(gCache + (a - kRelay), &v, 8);
     return YES;
 }
-- (BOOL)zero64AtAddress:(uint64_t)a loadResult:(KRWModelLoadResult **)r error:(NSError **)e {
+- (BOOL)zero64AtAddress:(uint64_t)a error:(NSError **)e {
     if (![self accepts]) return NO; // the load completes, as on the 16 Pro
     [self store:gResidue at:a lands:gZeroLands];
     if (gRefreshes > 0) { --gRefreshes; Refresh(); }
     return YES;
 }
-- (BOOL)write64MaxAtAddress:(uint64_t)a value:(uint64_t)v loadResult:(KRWModelLoadResult **)r error:(NSError **)e {
+- (BOOL)write64MaxAtAddress:(uint64_t)a value:(uint64_t)v error:(NSError **)e {
     return [self accepts] && [self store:v at:a lands:gMaxLands];
 }
 @end
 
 static int Check(const char *name, BOOL zero, BOOL max, int refreshes, uint64_t residue, BOOL expected) {
-    KRWTargetProfile p = {0};
-    p.identifier = "test"; p.hwxCPUSubtype = 9; p.zeroMapCount = 1; p.zeroTemplate = "zero_s9_template";
+    KRWTarget p = {0};
     p.hostVMInfo64DataBase = kRelay; p.hostVMInfo64Size = sizeof(gCache);
+    p.hwxCPUSubtype = 9; p.zeroMapCount = 1; p.zeroTemplate = "zero_s9_template";
     gZeroLands = zero; gMaxLands = max; gRefreshes = refreshes; gResidue = residue; Refresh();
     FakeS9 *k = class_createInstance([FakeS9 class], 0);
-    [k useProfile:&p];
+    [k useTarget:&p slide:0];
     NSError *error = nil;
     BOOL ok = [k proveS9CarriersWithError:&error];
     // Completed loads stay accepted only after a pass, and no store leaves the cache.
@@ -63,9 +65,11 @@ int main(void) { @autoreleasepool {
     bad += Check("zero loads but doesn't land (iPad case)", NO, YES, 0, 0, NO);
     bad += Check("max loads but doesn't land", YES, NO, 0, 0, NO);
     bad += Check("zero leaves residue behind", YES, YES, 0, 0x8707, NO);
-    KRWTargetProfile p = {0};
+    KRWTarget p = {0};
     p.hwxCPUSubtype = 9; p.zeroMapCount = 2; p.zeroTemplate = "zero_s9_h18";
-    BOOL other = !UsesS9NativeZeroCarrier(&p) && !UsesS9NativeZeroCarrier(NULL);
-    printf("%s other carriers skip the proof\n", other ? "ok  " : "FAIL");
-    return bad || !other;
+    FakeS9 *other = class_createInstance([FakeS9 class], 0);
+    [other useTarget:&p slide:0];
+    BOOL skipped = ![other usesS9NativeZeroCarrier];
+    printf("%s other carriers skip the proof\n", skipped ? "ok  " : "FAIL");
+    return bad || !skipped;
 } }

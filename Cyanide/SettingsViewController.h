@@ -207,6 +207,9 @@ extern NSString * const kSettingsRunKRWFailedMessage;
 // Completion message when only a device restart helps. The progress UI matches
 // on this to offer its Restart button in place of Run Again.
 extern NSString * const kSettingsRunNeedsRestartMessage;
+// Completion message when KASLR found no unambiguous slide. The progress UI
+// shows the same Restart action, with the specific failure in the status text.
+extern NSString * const kSettingsRunKASLRFailedMessage;
 
 // Re-runs the chain in the same mode (full Apply vs pending-only) as the last
 // invocation. Used by the progress UI's Run Again button after a KRW failure.

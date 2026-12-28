@@ -5,7 +5,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 KEX = HERE.parent.parent / "Cyanide" / "kexploit"
 A13 = dict(t_tro=0x408, ctid=0x4d8, ast=0x424, threads=0x3f8, code=0x3b0, guard=0x5ec, cpu=0x1b0, name=0x55c, rop=0x1c8, jop=0x1d0, wide=0)
 A17 = dict(t_tro=0x410, ctid=0x4e8, ast=0x42c, threads=0x400, code=0x3b8, guard=0x614, cpu=0x1b8, name=0x55c, rop=0x1c8, jop=0x1d0, wide=0)
-A14 = dict(t_tro=0x408, ctid=0x4e0, ast=0x424, threads=0x400, code=0x3b8, guard=0x614, cpu=0x1b0, name=0x55c, rop=0x1c8, jop=0x1d0, wide=0)
+# PR #70's validated A14/H13 layout (the old rcfinder draft had the A15
+# task-thread and exception-code offsets here).
+A14 = dict(t_tro=0x408, ctid=0x4e0, ast=0x424, threads=0x3f8, code=0x3b0, guard=0x5f4, cpu=0x1b0, name=0x55c, rop=0x1c8, jop=0x1d0, wide=0)
 A15 = A17   # the 13 Pro offsets have the same thread and task fields
 A16 = A17   # so do the iPhone 15 offsets
 A18 = dict(t_tro=0x418, ctid=0x4f0, ast=0x434, threads=0x408, code=0x3c0, guard=0x614, cpu=0x1b8, name=0x55c, rop=0x1c8, jop=0x1d0, wide=0)
@@ -14,14 +16,14 @@ A20 = dict(t_tro=0x428, ctid=0x500, ast=0x444, threads=0x418, code=0x3d0, guard=
 LIGHTNING, COLL, NEW = "0x462504D2", "0x2876F5B5", "0x1"
 CASES = [("iPhone12,1", "24B156", "27.2.1", LIGHTNING, A13), ("iPhone12,3", "24B156", "27.2.1", LIGHTNING, A13),
          ("iPhone12,5", "24B156", "27.2.1", LIGHTNING, A13),
-         ("iPhone12,8", "24B156", "27.2.1", LIGHTNING, A13), ("iPhone12,8", "24A446", "27.0.1", LIGHTNING, None),
+         ("iPhone12,8", "24B156", "27.2.1", LIGHTNING, A13), ("iPhone12,8", "24A446", "27.0.1", LIGHTNING, A13),
          ("iPhone16,1", "24A446", "27.0.1", COLL, A17), ("iPhone16,2", "24A446", "27.0.1", COLL, A17),
          ("iPhone17,1", "24A446", "27.0.1", NEW, A18), ("iPhone17,2", "24A446", "27.0.1", NEW, A18),
          ("iPhone17,3", "24A446", "27.0.1", NEW, A18), ("iPhone17,4", "24A446", "27.0.1", NEW, A18),
-         ("iPhone12,1", "24A446", "27.0.1", NEW, None), ("iPhone12,3", "24A446", "27.0.1", NEW, None),
-         ("iPhone12,5", "24A446", "27.0.1", NEW, None),
-         ("iPhone13,1", "24A446", "27.0.1", NEW, None), ("iPhone13,2", "24A446", "27.0.1", NEW, None),
-         ("iPhone13,3", "24A446", "27.0.1", NEW, None), ("iPhone13,4", "24A446", "27.0.1", NEW, None),
+         ("iPhone12,1", "24A446", "27.0.1", NEW, A13), ("iPhone12,3", "24A446", "27.0.1", NEW, A13),
+         ("iPhone12,5", "24A446", "27.0.1", NEW, A13),
+         ("iPhone13,1", "24A446", "27.0.1", NEW, None), ("iPhone13,2", "24A446", "27.0.1", NEW, A14),
+         ("iPhone13,3", "24A446", "27.0.1", NEW, A14), ("iPhone13,4", "24A446", "27.0.1", NEW, None),
          ("iPhone14,2", "24A446", "27.0.1", NEW, A15), ("iPhone14,3", "24A446", "27.0.1", NEW, A15),
          ("iPhone14,4", "24A446", "27.0.1", NEW, A15), ("iPhone14,5", "24A446", "27.0.1", NEW, A15),
          ("iPhone14,6", "24A446", "27.0.1", NEW, A15), ("iPhone14,7", "24A446", "27.0.1", NEW, A15),
@@ -73,13 +75,20 @@ CASES = [("iPhone12,1", "24B156", "27.2.1", LIGHTNING, A13), ("iPhone12,3", "24B
          ("iPhone19,2", "24B156", "27.2.1", NEW, A20), ("iPhone19,3", "24B156", "27.2.1", NEW, A20),
          ("iPhone19,7", "24B156", "27.2.1", NEW, A20)]
 # iOS 27.0 (24A437) and its RC (24A435) use the 27.0.1 rows, except on phones that are
-# blocked there. There was no 24A435 firmware for the iPhone 18 Pro models.
-CASES += [(m, b, "27.0", f, None if b == "24A435" and m.startswith("iPhone19,") else want)
+# blocked there. There was no 24A435 firmware for the iPhone 18 Pro models or the
+# A13 iPhones. The A13 24A446 rows are preliminary (not yet run on-device).
+# iPhone13,2/13,3 are admitted on 24A446 only (PR #70). Apple's 27.0
+# builds are not aliased for those phones, so keep them blocked there.
+CASES += [(m, b, "27.0", f,
+           None if (b == "24A435" and (m.startswith("iPhone19,") or m.startswith("iPhone12,"))) or
+                   (m in ("iPhone13,2", "iPhone13,3") and b in ("24A435", "24A437"))
+           else want)
           for m, build, _, f, want in CASES if build == "24A446" for b in ("24A435", "24A437")]
 KEYS = dict(t_tro="off_thread_t_tro", ctid="off_thread_ctid", ast="off_thread_ast", threads="off_thread_task_threads_next",
             code="off_thread_mach_exc_info_code", guard="off_task_task_exc_guard", cpu="off_thread_machine_cpu_data", name="off_proc_p_name",
             rop="off_thread_machine_rop_pid", jop="off_thread_machine_jop_pid")
-# The iPad Air 5 is open to the kernel self-test only; that needs its address range.
+# The iPad Air 5 (M1) is blocked even for the hidden self-test after its
+# 27.0.1 kernel data-abort panic; no diagnostic run is allowed.
 IPAD = ("iPad13,17", "24A446", "27.0.1", "0x1B588BB3")
 bad = 0
 with tempfile.TemporaryDirectory() as tmp:
@@ -103,9 +112,9 @@ with tempfile.TemporaryDirectory() as tmp:
             ok, why = not wrong, "own layout" if not wrong else "wrong: " + ", ".join(wrong)
         bad += not ok
         print("ok  " if ok else "FAIL", machine, build, why)
-    for args, want in (([], "blocked"), (["-TerminusSelfTest", "YES"], "VM_MIN_KERNEL_ADDRESS=0xfffffe0000000000")):
+    for args, label in (([], "normal run"), (["-TerminusSelfTest", "YES"], "self-test run")):
         out = subprocess.run([exe, *IPAD, *args], check=True, capture_output=True, text=True).stdout
-        ok = want in out
+        ok = out.strip().endswith("blocked")
         bad += not ok
-        print("ok  " if ok else "FAIL", "iPad13,17 24A446", "self-test: M-series address range" if args else "normal run: blocked")
+        print("ok  " if ok else "FAIL", "iPad13,17 24A446", f"{label}: blocked")
 sys.exit(bool(bad))

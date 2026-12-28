@@ -1,0 +1,1044 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>patterns</key>
+	<array>
+		<dict>
+			<key>pattern</key>
+			<string>^No jailbreak required · v(.+)$</string>
+			<key>template</key>
+			<string>Bez jailbreaku · v$1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) pending changes?$</string>
+			<key>template</key>
+			<string>Čekající změny: $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) changes?$</string>
+			<key>template</key>
+			<string>Změny: $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) apps?$</string>
+			<key>template</key>
+			<string>Aplikace: $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) packages?$</string>
+			<key>template</key>
+			<string>Balíčky: $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) updates?$</string>
+			<key>template</key>
+			<string>Aktualizace: $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) items?$</string>
+			<key>template</key>
+			<string>Položky: $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) files?$</string>
+			<key>template</key>
+			<string>Soubory: $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) folders?$</string>
+			<key>template</key>
+			<string>Složky: $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) selected$</string>
+			<key>template</key>
+			<string>Vybráno: $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) installed$</string>
+			<key>template</key>
+			<string>Nainstalováno: $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) active$</string>
+			<key>template</key>
+			<string>Aktivní: $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) pending$</string>
+			<key>template</key>
+			<string>Čeká: $1</string>
+		</dict>
+	</array>
+	<key>strings</key>
+	<dict>
+		<key>Crash logs and app caches</key>
+		<string>Záznamy o pádu a mezipaměti aplikací</string>
+		<key>Delete crash logs</key>
+		<string>Smazat záznamy o pádu</string>
+		<key>Inspect processes without kernel access</key>
+		<string>Prohlížet procesy bez přístupu k jádru</string>
+		<key>Invalid request.</key>
+		<string>Neplatný požadavek.</string>
+		<key>Another Location Services request came first.</key>
+		<string>Jiný požadavek služeb určení polohy přišel jako první.</string>
+		<key>A newer Location Services request replaced this one.</key>
+		<string>Tento požadavek služeb určení polohy nahradil novější.</string>
+		<key>Crash logs can only be read with kernel access. Tap here to run Terminus.</key>
+		<string>Záznamy o pádu lze číst jen s přístupem k jádru. Klepnutím sem spustíte Terminus.</string>
+		<key>Connecting to SpringBoard. This can take about a minute. Keep Cyanide open.</key>
+		<string>Připojování k SpringBoardu. Může to trvat asi minutu. Nechte Cyanide otevřené.</string>
+		<key>Reading the current value…</key>
+		<string>Načítání aktuální hodnoty…</string>
+		<key>Allow Updates Again</key>
+		<string>Znovu povolit aktualizace</string>
+		<key>Block Updates</key>
+		<string>Blokovat aktualizace</string>
+		<key>Updates are allowed again. Restart the device to finish.</key>
+		<string>Aktualizace jsou znovu povoleny. Pro dokončení restartujte zařízení.</string>
+		<key>Updates are blocked after a restart. An update message that is already shown can stay.</key>
+		<string>Aktualizace jsou po restartu blokovány. Již zobrazená zpráva o aktualizaci může zůstat.</string>
+		<key>Updates are blocked. This works from the next restart on.</key>
+		<string>Aktualizace jsou blokovány. Projeví se to od příštího restartu.</string>
+		<key>Updates are not blocked.</key>
+		<string>Aktualizace nejsou blokovány.</string>
+		<key>System Cleanup</key>
+		<string>Čištění systému</string>
+		<key>The Location Services request was superseded before it finished.</key>
+		<string>Požadavek služeb určení polohy byl nahrazen dřív, než skončil.</string>
+		<key>The Location Services retry was superseded before it finished.</key>
+		<string>Opakovaný požadavek služeb určení polohy byl nahrazen dřív, než skončil.</string>
+		<key>Location Services request cancelled: kernel access was not acquired.</key>
+		<string>Požadavek služeb určení polohy zrušen: přístup k jádru nebyl získán.</string>
+		<key>Cyanide has no saved kernel access (for example after a restart). Open Cyanide and run it once, then try again.</key>
+		<string>Cyanide nemá uložený přístup k jádru (například po restartu). Otevřete Cyanide, jednou ho spusťte a potom to zkuste znovu.</string>
+		<key>(no information)</key>
+		<string>(žádné informace)</string>
+		<key>12h time</key>
+		<string>12hodinový čas</string>
+		<key>24h time</key>
+		<string>24hodinový čas</string>
+		<key>3-App Limit</key>
+		<string>Limit 3 aplikací</string>
+		<key>@_kolbicz</key>
+		<string>@_kolbicz</string>
+		<key>A18 bounded search</key>
+		<string>A18 omezené hledání</string>
+		<key>A18 exploit path</key>
+		<string>Cesta exploitu A18</string>
+		<key>A18 interleaved search</key>
+		<string>A18 prokládané hledání</string>
+		<key>A18 memory shaping</key>
+		<string>A18 tvarování paměti</string>
+		<key>About</key>
+		<string>O aplikaci</string>
+		<key>Access</key>
+		<string>Přístup</string>
+		<key>Accuracy</key>
+		<string>Přesnost</string>
+		<key>Activate</key>
+		<string>Aktivovat</string>
+		<key>Activate Supervision</key>
+		<string>Aktivovat supervizi</string>
+		<key>Activation pending</key>
+		<string>Čeká na aktivaci</string>
+		<key>Activity</key>
+		<string>Aktivita</string>
+		<key>Add</key>
+		<string>Přidat</string>
+		<key>Add a Source</key>
+		<string>Přidat zdroj</string>
+		<key>Add Source</key>
+		<string>Přidat zdroj</string>
+		<key>Add to Cache Cleaner?</key>
+		<string>Přidat do čističe mezipaměti?</string>
+		<key>Add to Favorites</key>
+		<string>Přidat do oblíbených</string>
+		<key>All Keys</key>
+		<string>Všechny klíče</string>
+		<key>Altitude</key>
+		<string>Nadmořská výška</string>
+		<key>Always On</key>
+		<string>Vždy zapnuto</string>
+		<key>Always Select</key>
+		<string>Vždy vybrat</string>
+		<key>An install is still running.</key>
+		<string>Instalace stále běží.</string>
+		<key>Another Cyanide action is running. Try again in a moment.</key>
+		<string>Běží jiná akce Cyanide. Zkuste to za chvíli znovu.</string>
+		<key>Another Cyanide action is still running. Try again in a moment.</key>
+		<string>Stále běží jiná akce Cyanide. Zkuste to za chvíli znovu.</string>
+		<key>Another action is already running. Try again when it has finished.</key>
+		<string>Již běží jiná akce. Zkuste to znovu, až skončí.</string>
+		<key>Another action is running. Try again in a moment.</key>
+		<string>Běží jiná akce. Zkuste to za chvíli znovu.</string>
+		<key>App Decrypt</key>
+		<string>Dešifrování aplikací</string>
+		<key>App Icon</key>
+		<string>Ikona aplikace</string>
+		<key>App Switcher Grid</key>
+		<string>Mřížka přepínače aplikací</string>
+		<key>Apply</key>
+		<string>Použít</string>
+		<key>Apply Changes</key>
+		<string>Použít změny</string>
+		<key>Apply Changes?</key>
+		<string>Použít změny?</string>
+		<key>Apply Installer changes right away</key>
+		<string>Použít změny instalátoru ihned</string>
+		<key>Apply Lock Screen Duration</key>
+		<string>Použít dobu zobrazení zamykací obrazovky</string>
+		<key>Apply Now</key>
+		<string>Použít nyní</string>
+		<key>Apply Pairing Override</key>
+		<string>Použít přepis párování</string>
+		<key>Apply Style Now</key>
+		<string>Použít styl nyní</string>
+		<key>Apps in use are left alone.</key>
+		<string>Aktuálně používané aplikace se vynechají.</string>
+		<key>Arrange icons by page</key>
+		<string>Uspořádat ikony po stránkách</string>
+		<key>Arrange pages</key>
+		<string>Uspořádat stránky</string>
+		<key>Auto Refresh</key>
+		<string>Automatické obnovování</string>
+		<key>Auto-add Dock app</key>
+		<string>Automaticky přidat aplikaci do Docku</string>
+		<key>Auto-add selected app to Dock</key>
+		<string>Automaticky přidat vybranou aplikaci do Docku</string>
+		<key>Auto-retry attempt cap</key>
+		<string>Limit pokusů automatického opakování</string>
+		<key>Auto-retry failed chain runs</key>
+		<string>Automaticky opakovat neúspěšná spuštění řetězce</string>
+		<key>Axon Lite</key>
+		<string>Axon Lite</string>
+		<key>Back</key>
+		<string>Zpět</string>
+		<key>Battery, uptime, kernel access, storage</key>
+		<string>Baterie, doba běhu, přístup k jádru, úložiště</string>
+		<key>Before You Clean</key>
+		<string>Před čištěním</string>
+		<key>Block if flashlight is on — In progress</key>
+		<string>Blokovat při zapnuté baterce — připravujeme</string>
+		<key>Block if media is active — In progress</key>
+		<string>Blokovat při aktivních médiích — připravujeme</string>
+		<key>Block in Low Power Mode — In progress</key>
+		<string>Blokovat v režimu nízké spotřeby — připravujeme</string>
+		<key>Blockers</key>
+		<string>Blokátory</string>
+		<key>Bottom Y offset</key>
+		<string>Spodní posun Y</string>
+		<key>Bottom side inset</key>
+		<string>Spodní odsazení</string>
+		<key>Bounce</key>
+		<string>Odskok</string>
+		<key>Browse and install JS tweaks from repos</key>
+		<string>Procházet a instalovat JS tweaky z repozitářů</string>
+		<key>Browse files and edit plists</key>
+		<string>Procházet soubory a upravovat plisty</string>
+		<key>Cache Cleaner</key>
+		<string>Čistič mezipaměti</string>
+		<key>Cancel</key>
+		<string>Zrušit</string>
+		<key>Cannot Queue Install</key>
+		<string>Instalaci nelze zařadit do fronty</string>
+		<key>CarPlay is unlocked.</key>
+		<string>CarPlay je odemčen.</string>
+		<key>CarPlay without Siri</key>
+		<string>CarPlay bez Siri</string>
+		<key>Celsius</key>
+		<string>Celsius</string>
+		<key>Center X offset</key>
+		<string>Středový posun X</string>
+		<key>Change Type</key>
+		<string>Změnit typ</string>
+		<key>Changes are locked.</key>
+		<string>Změny jsou uzamčeny.</string>
+		<key>Changes are locked. Unlock them in the File Browser first.</key>
+		<string>Změny jsou uzamčeny. Nejprve je odemkněte v prohlížeči souborů.</string>
+		<key>Check Failed</key>
+		<string>Kontrola selhala</string>
+		<key>Check for Updates</key>
+		<string>Zkontrolovat aktualizace</string>
+		<key>Checking Crash Logs</key>
+		<string>Kontrola záznamů o pádu</string>
+		<key>Checking for Updates…</key>
+		<string>Hledání aktualizací…</string>
+		<key>Checking Running Apps</key>
+		<string>Kontrola spuštěných aplikací</string>
+		<key>Choose Position…</key>
+		<string>Vybrat polohu…</string>
+		<key>Choose Video…</key>
+		<string>Vybrat video…</string>
+		<key>Choose the app language.</key>
+		<string>Vyberte jazyk aplikace.</string>
+		<key>Classic</key>
+		<string>Klasický</string>
+		<key>Clean</key>
+		<string>Vyčistit</string>
+		<key>Clean Caches?</key>
+		<string>Vyčistit mezipaměti?</string>
+		<key>Clean Up</key>
+		<string>Vyčistit</string>
+		<key>Clean Up?</key>
+		<string>Vyčistit?</string>
+		<key>Cleaning…</key>
+		<string>Čištění…</string>
+		<key>Clear</key>
+		<string>Vymazat</string>
+		<key>Clear Queue</key>
+		<string>Vymazat frontu</string>
+		<key>Clear Queue?</key>
+		<string>Vymazat frontu?</string>
+		<key>Clear Selected Style</key>
+		<string>Vymazat vybraný styl</string>
+		<key>Clear Selected Theme</key>
+		<string>Vymazat vybrané téma</string>
+		<key>Clear Selected Video</key>
+		<string>Vymazat vybrané video</string>
+		<key>Close</key>
+		<string>Zavřít</string>
+		<key>Coefficient</key>
+		<string>Koeficient</string>
+		<key>Community</key>
+		<string>Komunita</string>
+		<key>Confirm</key>
+		<string>Potvrdit</string>
+		<key>Contents</key>
+		<string>Obsah</string>
+		<key>Continue</key>
+		<string>Pokračovat</string>
+		<key>Copied</key>
+		<string>Zkopírováno</string>
+		<key>Copy</key>
+		<string>Kopírovat</string>
+		<key>Copy Identifier</key>
+		<string>Kopírovat identifikátor</string>
+		<key>Copy Key</key>
+		<string>Kopírovat klíč</string>
+		<key>Copy Path</key>
+		<string>Kopírovat cestu</string>
+		<key>Copy Value</key>
+		<string>Kopírovat hodnotu</string>
+		<key>Counting…</key>
+		<string>Počítání…</string>
+		<key>Create</key>
+		<string>Vytvořit</string>
+		<key>Current (with unsaved changes)</key>
+		<string>Aktuální (s neuloženými změnami)</string>
+		<key>Cut</key>
+		<string>Vyjmout</string>
+		<key>Data</key>
+		<string>Data</string>
+		<key>Deactivation pending</key>
+		<string>Čeká na deaktivaci</string>
+		<key>Delete Backups</key>
+		<string>Smazat zálohy</string>
+		<key>Delete?</key>
+		<string>Smazat?</string>
+		<key>DISABLED</key>
+		<string>VYPNUTO</string>
+		<key>Daemon Manager</key>
+		<string>Správce démonů</string>
+		<key>Date</key>
+		<string>Datum</string>
+		<key>Date + weekday</key>
+		<string>Datum + den v týdnu</string>
+		<key>Deactivate</key>
+		<string>Deaktivovat</string>
+		<key>Deactivate Supervision</key>
+		<string>Deaktivovat supervizi</string>
+		<key>Debug Overlay</key>
+		<string>Ladicí překryv</string>
+		<key>Delete</key>
+		<string>Smazat</string>
+		<key>Deselect All</key>
+		<string>Odznačit vše</string>
+		<key>Device Artwork</key>
+		<string>Grafika zařízení</string>
+		<key>Digits in style</key>
+		<string>Číslice ve stylu</string>
+		<key>Disable</key>
+		<string>Vypnout</string>
+		<key>Disable OTA Updates</key>
+		<string>Vypnout aktualizace OTA</string>
+		<key>Disabled</key>
+		<string>Vypnuto</string>
+		<key>Discard</key>
+		<string>Zahodit</string>
+		<key>Discard all pending activation / deactivation changes.</key>
+		<string>Zahodit všechny čekající změny aktivace / deaktivace.</string>
+		<key>Discard Changes</key>
+		<string>Zahodit změny</string>
+		<key>Discard Changes?</key>
+		<string>Zahodit změny?</string>
+		<key>Dock</key>
+		<string>Dock</string>
+		<key>Dock app bundle ID</key>
+		<string>Bundle ID aplikace v Docku</string>
+		<key>Dock extra L/R</key>
+		<string>Dodatečné okraje Docku vlevo/vpravo</string>
+		<key>Dock extra left</key>
+		<string>Dodatečný levý okraj Docku</string>
+		<key>Dock extra right</key>
+		<string>Dodatečný pravý okraj Docku</string>
+		<key>Dock icon scale</key>
+		<string>Měřítko ikon Docku</string>
+		<key>Dock icons</key>
+		<string>Ikony Docku</string>
+		<key>Dock scale %</key>
+		<string>Měřítko Docku %</string>
+		<key>Done</key>
+		<string>Hotovo</string>
+		<key>Drag Coefficient</key>
+		<string>Koeficient tažení</string>
+		<key>Duplicate</key>
+		<string>Duplikovat</string>
+		<key>Duration</key>
+		<string>Trvání</string>
+		<key>Edit</key>
+		<string>Upravit</string>
+		<key>Empty folder.</key>
+		<string>Prázdná složka.</string>
+		<key>Enable</key>
+		<string>Zapnout</string>
+		<key>Enable Always On</key>
+		<string>Zapnout režim Vždy zapnuto</string>
+		<key>Enable Changes?</key>
+		<string>Povolit změny?</string>
+		<key>Enable OTA Updates</key>
+		<string>Zapnout aktualizace OTA</string>
+		<key>Enabled</key>
+		<string>Zapnuto</string>
+		<key>Explosion Pulse</key>
+		<string>Impulz výbuchu</string>
+		<key>Export</key>
+		<string>Exportovat</string>
+		<key>Export Originals…</key>
+		<string>Exportovat originály…</string>
+		<key>FastLockX Lite</key>
+		<string>FastLockX Lite</string>
+		<key>Faster tweak apply</key>
+		<string>Rychlejší aplikace tweaků</string>
+		<key>Favorites</key>
+		<string>Oblíbené</string>
+		<key>File Browser</key>
+		<string>Prohlížeč souborů</string>
+		<key>File Changed</key>
+		<string>Soubor se změnil</string>
+		<key>Filesystem access is not available.</key>
+		<string>Přístup k systému souborů není k dispozici.</string>
+		<key>Filter apps</key>
+		<string>Filtrovat aplikace</string>
+		<key>Filter by name or PID</key>
+		<string>Filtrovat podle názvu nebo PID</string>
+		<key>Filter keys and values</key>
+		<string>Filtrovat klíče a hodnoty</string>
+		<key>Filter this folder</key>
+		<string>Filtrovat tuto složku</string>
+		<key>Finding Apps</key>
+		<string>Hledání aplikací</string>
+		<key>First page icons</key>
+		<string>Ikony na první stránce</string>
+		<key>Folder Size</key>
+		<string>Velikost složky</string>
+		<key>Folders to Clean</key>
+		<string>Složky k čištění</string>
+		<key>Follow System</key>
+		<string>Podle systému</string>
+		<key>Font Overwrite</key>
+		<string>Přepsat písmo</string>
+		<key>Force Quit</key>
+		<string>Vynutit ukončení</string>
+		<key>Free space from app caches</key>
+		<string>Uvolnit místo z mezipamětí aplikací</string>
+		<key>Friction</key>
+		<string>Tření</string>
+		<key>Get Started</key>
+		<string>Začínáme</string>
+		<key>Getting File Access</key>
+		<string>Získávání přístupu k souborům</string>
+		<key>GitHub</key>
+		<string>GitHub</string>
+		<key>Go</key>
+		<string>Přejít</string>
+		<key>Go to Container Top</key>
+		<string>Přejít na kořen kontejneru</string>
+		<key>Go to Folder</key>
+		<string>Přejít do složky</string>
+		<key>Go to Folder…</key>
+		<string>Přejít do složky…</string>
+		<key>Got It</key>
+		<string>Rozumím</string>
+		<key>Gravity Lite</key>
+		<string>Gravity Lite</string>
+		<key>Gravity strength</key>
+		<string>Síla gravitace</string>
+		<key>Hidden Settings</key>
+		<string>Skrytá nastavení</string>
+		<key>Hide</key>
+		<string>Skrýt</string>
+		<key>Hide icon labels</key>
+		<string>Skrýt popisky ikon</string>
+		<key>Home</key>
+		<string>Domů</string>
+		<key>Home Layout Extras</key>
+		<string>Doplňky rozvržení domovské obrazovky</string>
+		<key>Home columns</key>
+		<string>Sloupce domovské obrazovky</string>
+		<key>Home extra L/R</key>
+		<string>Dodatečné okraje domovské obrazovky vlevo/vpravo</string>
+		<key>Home extra T/B</key>
+		<string>Dodatečné okraje domovské obrazovky nahoře/dole</string>
+		<key>Home extra bottom</key>
+		<string>Dodatečný spodní okraj domovské obrazovky</string>
+		<key>Home extra left</key>
+		<string>Dodatečný levý okraj domovské obrazovky</string>
+		<key>Home extra right</key>
+		<string>Dodatečný pravý okraj domovské obrazovky</string>
+		<key>Home extra top</key>
+		<string>Dodatečný horní okraj domovské obrazovky</string>
+		<key>Home icon scale</key>
+		<string>Měřítko ikon domovské obrazovky</string>
+		<key>Home rows</key>
+		<string>Řádky domovské obrazovky</string>
+		<key>Home scale %</key>
+		<string>Měřítko domovské obrazovky %</string>
+		<key>How to write Cyanide tweaks</key>
+		<string>Jak psát tweaky pro Cyanide</string>
+		<key>I Understand</key>
+		<string>Chápu</string>
+		<key>Import from Files…</key>
+		<string>Importovat ze Souborů…</string>
+		<key>Install pending</key>
+		<string>Čeká na instalaci</string>
+		<key>Install Running</key>
+		<string>Instalace běží</string>
+		<key>INSTALLED</key>
+		<string>NAINSTALOVÁNO</string>
+		<key>Import Custom Theme…</key>
+		<string>Importovat vlastní téma…</string>
+		<key>Import Failed</key>
+		<string>Import selhal</string>
+		<key>Import Originals…</key>
+		<string>Importovat originály…</string>
+		<key>Import Style (.passthm/ZIP)…</key>
+		<string>Importovat styl (.passthm/ZIP)…</string>
+		<key>Import Theme Archive (ZIP/DEB)…</key>
+		<string>Importovat archiv tématu (ZIP/DEB)…</string>
+		<key>Import Theme Folder…</key>
+		<string>Importovat složku tématu…</string>
+		<key>Import failed.</key>
+		<string>Import selhal.</string>
+		<key>In Development</key>
+		<string>Ve vývoji</string>
+		<key>Include Dock</key>
+		<string>Zahrnout Dock</string>
+		<key>Install</key>
+		<string>Nainstalovat</string>
+		<key>Installed</key>
+		<string>Nainstalováno</string>
+		<key>Invalid Value</key>
+		<string>Neplatná hodnota</string>
+		<key>JIT Enabler</key>
+		<string>Aktivátor JIT</string>
+		<key>Keep Current</key>
+		<string>Ponechat aktuální</string>
+		<key>Keep app alive in background</key>
+		<string>Udržovat aplikaci běžet na pozadí</string>
+		<key>Kernel Access Ready</key>
+		<string>Přístup k jádru připraven</string>
+		<key>Kernel access could not be acquired. Run the chain, then try again.</key>
+		<string>Přístup k jádru se nepodařilo získat. Spusťte řetězec a zkuste to znovu.</string>
+		<key>Kernel access for the tools</key>
+		<string>Přístup k jádru pro nástroje</string>
+		<key>Kernel access is not active. Run the chain first.</key>
+		<string>Přístup k jádru není aktivní. Nejprve spusťte řetězec.</string>
+		<key>Kernel access isn't active. Run the chain first, then try again.</key>
+		<string>Přístup k jádru není aktivní. Nejprve spusťte řetězec a potom to zkuste znovu.</string>
+		<key>Key</key>
+		<string>Klíč</string>
+		<key>Key Exists</key>
+		<string>Klíč existuje</string>
+		<key>Language</key>
+		<string>Jazyk</string>
+		<key>Licenses</key>
+		<string>Licence</string>
+		<key>Language changed</key>
+		<string>Jazyk změněn</string>
+		<key>Lara</key>
+		<string>Lara</string>
+		<key>Later</key>
+		<string>Později</string>
+		<key>Launch Options</key>
+		<string>Možnosti spuštění</string>
+		<key>Layout</key>
+		<string>Rozvržení</string>
+		<key>Legacy Chip Floor</key>
+		<string>Minimální hodnota pro starší čipy</string>
+		<key>Legacy chip floor</key>
+		<string>Minimální hodnota pro starší čipy</string>
+		<key>Level</key>
+		<string>Úroveň</string>
+		<key>LiveWP</key>
+		<string>LiveWP</string>
+		<key>Load Saved Override</key>
+		<string>Načíst uložený přepis</string>
+		<key>Loading…</key>
+		<string>Načítání…</string>
+		<key>Location Services</key>
+		<string>Služby určení polohy</string>
+		<key>Location Services Link</key>
+		<string>Odkaz na služby určení polohy</string>
+		<key>Location Services links</key>
+		<string>Odkazy na služby určení polohy</string>
+		<key>Location Services Off</key>
+		<string>Služby určení polohy vypnuty</string>
+		<key>Location Services On</key>
+		<string>Služby určení polohy zapnuty</string>
+		<key>Location Simulator</key>
+		<string>Simulátor polohy</string>
+		<key>Lock Screen Duration</key>
+		<string>Doba zobrazení zamykací obrazovky</string>
+		<key>Log</key>
+		<string>Protokol</string>
+		<key>Major Cities…</key>
+		<string>Velká města…</string>
+		<key>Measuring Caches</key>
+		<string>Měření mezipamětí</string>
+		<key>MobileGestalt</key>
+		<string>MobileGestalt</string>
+		<key>Mode</key>
+		<string>Režim</string>
+		<key>Model Name</key>
+		<string>Název modelu</string>
+		<key>Model name</key>
+		<string>Název modelu</string>
+		<key>Modern</key>
+		<string>Moderní</string>
+		<key>Multi-Watch Switching</key>
+		<string>Přepínání více hodinek</string>
+		<key>Multi-watch switch</key>
+		<string>Přepínač více hodinek</string>
+		<key>No longer pending</key>
+		<string>Již nečeká</string>
+		<key>No matching container was found for this app.</key>
+		<string>Pro tuto aplikaci nebyl nalezen odpovídající kontejner.</string>
+		<key>NSBar</key>
+		<string>NSBar</string>
+		<key>Name</key>
+		<string>Název</string>
+		<key>Network speed only</key>
+		<string>Pouze rychlost sítě</string>
+		<key>New File</key>
+		<string>Nový soubor</string>
+		<key>New Folder</key>
+		<string>Nová složka</string>
+		<key>NiceBar Lite</key>
+		<string>NiceBar Lite</string>
+		<key>No matches.</key>
+		<string>Žádné shody.</string>
+		<key>Not Now</key>
+		<string>Teď ne</string>
+		<key>Not Saved</key>
+		<string>Neuloženo</string>
+		<key>Not Supported</key>
+		<string>Nepodporováno</string>
+		<key>Not a regular file.</key>
+		<string>Není to běžný soubor.</string>
+		<key>Not yet available</key>
+		<string>Zatím není k dispozici</string>
+		<key>OK</key>
+		<string>OK</string>
+		<key>On Disk</key>
+		<string>Na disku</string>
+		<key>Open as Text / Hex / Info</key>
+		<string>Otevřít jako text / hex / info</string>
+		<key>OTA Updates</key>
+		<string>Aktualizace OTA</string>
+		<key>Off</key>
+		<string>Vypnuto</string>
+		<key>On</key>
+		<string>Zapnuto</string>
+		<key>Open QuickLoader</key>
+		<string>Otevřít QuickLoader</string>
+		<key>Original Backup</key>
+		<string>Původní záloha</string>
+		<key>Originals</key>
+		<string>Originály</string>
+		<key>Other page icons</key>
+		<string>Ikony na ostatních stránkách</string>
+		<key>Overwrite</key>
+		<string>Přepsat</string>
+		<key>Packages</key>
+		<string>Balíčky</string>
+		<key>Page icon counts</key>
+		<string>Počet ikon na stránku</string>
+		<key>Passcode Style</key>
+		<string>Styl kódu zámku</string>
+		<key>Performance HUD</key>
+		<string>HUD výkonu</string>
+		<key>Permissions</key>
+		<string>Oprávnění</string>
+		<key>Permissions…</key>
+		<string>Oprávnění…</string>
+		<key>Position</key>
+		<string>Poloha</string>
+		<key>Powercuff</key>
+		<string>Powercuff</string>
+		<key>Preparing respring…</key>
+		<string>Příprava respringu…</string>
+		<key>Preparing…</key>
+		<string>Příprava…</string>
+		<key>Process Viewer</key>
+		<string>Prohlížeč procesů</string>
+		<key>Queue</key>
+		<string>Fronta</string>
+		<key>Quick Actions</key>
+		<string>Rychlé akce</string>
+		<key>QuickLoader</key>
+		<string>QuickLoader</string>
+		<key>Quit</key>
+		<string>Ukončit</string>
+		<key>Read Current Status</key>
+		<string>Načíst aktuální stav</string>
+		<key>Read Current Value</key>
+		<string>Načíst aktuální hodnotu</string>
+		<key>Reboot</key>
+		<string>Restartovat</string>
+		<key>Reboot?</key>
+		<string>Restartovat?</string>
+		<key>Rebooting…</key>
+		<string>Restartování…</string>
+		<key>Recent</key>
+		<string>Nedávné</string>
+		<key>Reclaimable</key>
+		<string>Uvolnitelné místo</string>
+		<key>Refresh</key>
+		<string>Obnovit</string>
+		<key>Refresh rate</key>
+		<string>Frekvence obnovování</string>
+		<key>Refreshing sources…</key>
+		<string>Obnovování zdrojů…</string>
+		<key>Remind Me Later</key>
+		<string>Připomenout později</string>
+		<key>Removal pending</key>
+		<string>Čeká na odebrání</string>
+		<key>Remove</key>
+		<string>Odebrat</string>
+		<key>Remove (restore stock)</key>
+		<string>Odebrat (obnovit původní)</string>
+		<key>Remove Override</key>
+		<string>Odebrat přepis</string>
+		<key>Remove from Favorites</key>
+		<string>Odebrat z oblíbených</string>
+		<key>Rename</key>
+		<string>Přejmenovat</string>
+		<key>Rename Key</key>
+		<string>Přejmenovat klíč</string>
+		<key>Repo sources</key>
+		<string>Zdroje repozitářů</string>
+		<key>RepoTweaks</key>
+		<string>RepoTweaks</string>
+		<key>Report a Bug</key>
+		<string>Nahlásit chybu</string>
+		<key>Reset</key>
+		<string>Resetovat</string>
+		<key>Reset All Packages</key>
+		<string>Resetovat všechny balíčky</string>
+		<key>Reset All Packages?</key>
+		<string>Resetovat všechny balíčky?</string>
+		<key>Reset to Defaults</key>
+		<string>Obnovit výchozí hodnoty</string>
+		<key>Resistance</key>
+		<string>Odpor</string>
+		<key>Respring</key>
+		<string>Respring</string>
+		<key>Respring and reboot links</key>
+		<string>Odkazy pro respring a restart</string>
+		<key>Respring?</key>
+		<string>Respring?</string>
+		<key>Restart Cyanide to apply the new language.</key>
+		<string>Pro použití nového jazyka restartujte Cyanide.</string>
+		<key>Restore</key>
+		<string>Obnovit</string>
+		<key>Restore Icon Layout</key>
+		<string>Obnovit rozvržení ikon</string>
+		<key>Restore Original</key>
+		<string>Obnovit původní</string>
+		<key>Restore Original Digits</key>
+		<string>Obnovit původní číslice</string>
+		<key>Restore Original?</key>
+		<string>Obnovit původní?</string>
+		<key>Restore Original…</key>
+		<string>Obnovit původní…</string>
+		<key>Restore Real Location</key>
+		<string>Obnovit skutečnou polohu</string>
+		<key>Restore Stock Switcher</key>
+		<string>Obnovit původní přepínač aplikací</string>
+		<key>Retry</key>
+		<string>Zkusit znovu</string>
+		<key>Retry interval</key>
+		<string>Interval opakování</string>
+		<key>Revert</key>
+		<string>Vrátit zpět</string>
+		<key>Review Folders</key>
+		<string>Zkontrolovat složky</string>
+		<key>Run Again</key>
+		<string>Spustit znovu</string>
+		<key>Run Exploit</key>
+		<string>Spustit exploit</string>
+		<key>Run a local .js tweak file</key>
+		<string>Spustit místní soubor tweaku .js</string>
+		<key>Save Changes?</key>
+		<string>Uložit změny?</string>
+		<key>SBCustomizer</key>
+		<string>SBCustomizer</string>
+		<key>Save</key>
+		<string>Uložit</string>
+		<key>Save Not Verified</key>
+		<string>Uložení neověřeno</string>
+		<key>Saved originals</key>
+		<string>Uložené originály</string>
+		<key>Scanning processes…</key>
+		<string>Prohledávání procesů…</string>
+		<key>Screen Shape</key>
+		<string>Tvar obrazovky</string>
+		<key>Search</key>
+		<string>Hledat</string>
+		<key>Search all tweaks</key>
+		<string>Hledat ve všech tweacích</string>
+		<key>See All Changes</key>
+		<string>Zobrazit všechny změny</string>
+		<key>See This Version's Changes</key>
+		<string>Zobrazit změny této verze</string>
+		<key>See and quit running processes</key>
+		<string>Zobrazit a ukončovat spuštěné procesy</string>
+		<key>Select All Apps</key>
+		<string>Vybrat všechny aplikace</string>
+		<key>Select Automatically</key>
+		<string>Vybrat automaticky</string>
+		<key>Select by Hand</key>
+		<string>Vybrat ručně</string>
+		<key>Select Items to Clean</key>
+		<string>Vybrat položky k čištění</string>
+		<key>Select Large Caches (50 MB+)</key>
+		<string>Vybrat velké mezipaměti (50 MB+)</string>
+		<key>Select Theme</key>
+		<string>Vybrat téma</string>
+		<key>Select Video</key>
+		<string>Vybrat video</string>
+		<key>Selected Dock app</key>
+		<string>Vybraná aplikace v Docku</string>
+		<key>Selected Style</key>
+		<string>Vybraný styl</string>
+		<key>Selected Theme</key>
+		<string>Vybrané téma</string>
+		<key>Selected Video</key>
+		<string>Vybrané video</string>
+		<key>Session note</key>
+		<string>Poznámka k relaci</string>
+		<key>Set</key>
+		<string>Nastavit</string>
+		<key>Set Exact Coordinates…</key>
+		<string>Nastavit přesné souřadnice…</string>
+		<key>Settings</key>
+		<string>Nastavení</string>
+		<key>Setup Protocol Floor</key>
+		<string>Minimální verze protokolu nastavení</string>
+		<key>Setup floor</key>
+		<string>Minimální verze protokolu</string>
+		<key>Share</key>
+		<string>Sdílet</string>
+		<key>Share Live Log</key>
+		<string>Sdílet živý protokol</string>
+		<key>Share Log</key>
+		<string>Sdílet protokol</string>
+		<key>Share…</key>
+		<string>Sdílet…</string>
+		<key>Short date</key>
+		<string>Krátké datum</string>
+		<key>Show</key>
+		<string>Zobrazit</string>
+		<key>Show Advanced</key>
+		<string>Zobrazit pokročilé</string>
+		<key>Show Backups</key>
+		<string>Zobrazit zálohy</string>
+		<key>Show CPU %</key>
+		<string>Zobrazovat CPU %</string>
+		<key>Show CPU / RAM labels</key>
+		<string>Zobrazovat popisky CPU / RAM</string>
+		<key>Show CPU/RAM labels</key>
+		<string>Zobrazovat popisky CPU/RAM</string>
+		<key>Show dock labels</key>
+		<string>Zobrazovat popisky v Docku</string>
+		<key>Show in File Browser</key>
+		<string>Zobrazit v prohlížeči souborů</string>
+		<key>Show in Folder</key>
+		<string>Zobrazit ve složce</string>
+		<key>Show net speed</key>
+		<string>Zobrazovat rychlost sítě</string>
+		<key>Show network speed</key>
+		<string>Zobrazovat rychlost sítě</string>
+		<key>Simulate Current Target</key>
+		<string>Simulovat aktuální cíl</string>
+		<key>Simulate Rockaway Test Point</key>
+		<string>Simulovat testovací bod Rockaway</string>
+		<key>Size of This Folder</key>
+		<string>Velikost této složky</string>
+		<key>Skip This Version</key>
+		<string>Přeskočit tuto verzi</string>
+		<key>SnowBoard Lite</key>
+		<string>SnowBoard Lite</string>
+		<key>Some sources could not be refreshed</key>
+		<string>Některé zdroje se nepodařilo obnovit</string>
+		<key>Sort By</key>
+		<string>Seřadit podle</string>
+		<key>Source Failed</key>
+		<string>Zdroj selhal</string>
+		<key>Source refresh failed</key>
+		<string>Obnovení zdrojů selhalo</string>
+		<key>Sources</key>
+		<string>Zdroje</string>
+		<key>Sources up to date</key>
+		<string>Zdroje jsou aktuální</string>
+		<key>Spin resist.</key>
+		<string>Odpor otáčení</string>
+		<key>Spin resistance</key>
+		<string>Odpor otáčení</string>
+		<key>Spoof Device Model</key>
+		<string>Podvrhnout model zařízení</string>
+		<key>SpringBoard Tools</key>
+		<string>Nástroje SpringBoardu</string>
+		<key>SpringBoard could not be reached.</key>
+		<string>SpringBoard nebyl dostupný.</string>
+		<key>SpringBoard tweaks for stock iOS</key>
+		<string>Tweaky SpringBoardu pro původní iOS</string>
+		<key>Starting…</key>
+		<string>Spouštění…</string>
+		<key>StatBar</key>
+		<string>StatBar</string>
+		<key>Strength</key>
+		<string>Síla</string>
+		<key>Style</key>
+		<string>Styl</string>
+		<key>Supervision</key>
+		<string>Supervize</string>
+		<key>Switch to Fastest</key>
+		<string>Přepnout na nejrychlejší</string>
+		<key>Switch to pe_v3</key>
+		<string>Přepnout na pe_v3</string>
+		<key>Switcher style</key>
+		<string>Styl přepínače</string>
+		<key>System</key>
+		<string>Systém</string>
+		<key>System Info</key>
+		<string>Informace o systému</string>
+		<key>Target</key>
+		<string>Cíl</string>
+		<key>Tendies Wallpapers</key>
+		<string>Tapety Tendies</string>
+		<key>The file could not be written.</key>
+		<string>Soubor se nepodařilo zapsat.</string>
+		<key>The file was changed or replaced since you opened it. Overwrite it with your version?</key>
+		<string>Soubor se od otevření změnil nebo byl nahrazen. Přepsat ho vaší verzí?</string>
+		<key>The list of disabled daemons could not be read. Check the log.</key>
+		<string>Seznam deaktivovaných démonů se nepodařilo načíst. Zkontrolujte protokol.</string>
+		<key>Theme</key>
+		<string>Téma</string>
+		<key>Theme Format Guide</key>
+		<string>Průvodce formátem témat</string>
+		<key>This package cannot be queued yet.</key>
+		<string>Tento balíček zatím nelze zařadit do fronty.</string>
+		<key>This queue row was already applied or cleared.</key>
+		<string>Tento řádek fronty už byl použit nebo vymazán.</string>
+		<key>Time + seconds</key>
+		<string>Čas + sekundy</string>
+		<key>Tools</key>
+		<string>Nástroje</string>
+		<key>Top Y offset</key>
+		<string>Horní posun Y</string>
+		<key>Top side inset</key>
+		<string>Horní odsazení</string>
+		<key>Traffic History</key>
+		<string>Historie provozu</string>
+		<key>Try the pe_v3 exploit path?</key>
+		<string>Vyzkoušet cestu exploitu pe_v3?</string>
+		<key>Turn system services off and on</key>
+		<string>Vypínat a zapínat systémové služby</string>
+		<key>Turning Off Location Services</key>
+		<string>Vypínání služeb určení polohy</string>
+		<key>Turning On Location Services</key>
+		<string>Zapínání služeb určení polohy</string>
+		<key>Tweak SDK</key>
+		<string>SDK pro tweaky</string>
+		<key>Tweak apply speed</key>
+		<string>Rychlost aplikace tweaků</string>
+		<key>Tweaks</key>
+		<string>Tweaky</string>
+		<key>Twitter</key>
+		<string>Twitter</string>
+		<key>Unfinished Saves</key>
+		<string>Nedokončená uložení</string>
+		<key>Unknown Source</key>
+		<string>Neznámý zdroj</string>
+		<key>UNSUPPORTED</key>
+		<string>NEPODPOROVÁNO</string>
+		<key>Unsupported</key>
+		<string>Nepodporováno</string>
+		<key>Up to Date</key>
+		<string>Aktuální</string>
+		<key>Update</key>
+		<string>Aktualizovat</string>
+		<key>UPDATE</key>
+		<string>AKTUALIZOVAT</string>
+		<key>Update Available</key>
+		<string>Dostupná aktualizace</string>
+		<key>Upside Down</key>
+		<string>Vzhůru nohama</string>
+		<key>Use Original</key>
+		<string>Použít původní</string>
+		<key>Use the tweak packages for now</key>
+		<string>Zatím používat balíčky tweaků</string>
+		<key>Use watchOS Range 99/23/10/6</key>
+		<string>Používat rozsah watchOS 99/23/10/6</string>
+		<key>Verbose logging</key>
+		<string>Podrobné protokolování</string>
+		<key>Video</key>
+		<string>Video</string>
+		<key>View Log</key>
+		<string>Zobrazit protokol</string>
+		<key>View Release</key>
+		<string>Zobrazit vydání</string>
+		<key>Wallet Card Art</key>
+		<string>Grafika karet Peněženky</string>
+		<key>Watch Pairing</key>
+		<string>Párování hodinek</string>
+		<key>Weekday + time</key>
+		<string>Den v týdnu + čas</string>
+		<key>What's New</key>
+		<string>Co je nového</string>
+		<key>Working</key>
+		<string>Probíhá</string>
+		<key>iPad Dock</key>
+		<string>Dock na iPadu</string>
+		<key>watchOS Pairing Limit</key>
+		<string>Limit párování watchOS</string>
+		<key>watchOS limit</key>
+		<string>Limit watchOS</string>
+	</dict>
+</dict>
+</plist>

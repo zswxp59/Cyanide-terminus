@@ -32,5 +32,5 @@ f = settings[settings.index("void settings_battery_info_async("):]; f = f[:f.ind
 assert "terminus_backend_springboard_session_supported()" in f
 # The log comes before any SpringBoard session, and phones that can't open one never try.
 assert f.index("settings_battery_props_log(") < f.index("settings_ensure_springboard_remote_call_locked")
-assert re.search(r"if \(ready && file_access_applies\(\) && !terminus_backend_springboard_session_supported\(\)\).*?else if \(ready\).*?settings_ensure_springboard_remote_call_locked", f, re.S)
+assert re.search(r"if \(ready && file_access_applies\(\) &&\s*!terminus_backend_springboard_session_supported\(\) &&\s*!TerminusA13LegacySessionSupported\(\).*?else if \(ready\).*?settings_ensure_springboard_remote_call_locked", f, re.S)
 print("battery log ok")

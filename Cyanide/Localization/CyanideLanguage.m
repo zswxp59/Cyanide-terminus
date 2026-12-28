@@ -17,7 +17,8 @@ static NSArray<NSDictionary *> *gPatterns;
 
 NSArray<NSString *> *CyanideLanguageSupportedCodes(void) {
     return @[ CyanideLanguageEnglish, CyanideLanguageSimplifiedChinese, @"de", @"fr",
-               @"es", @"it", @"ja", @"ko", @"pl", @"pt-BR", @"ru", @"th", @"tr", @"vi", @"ar" ];
+               @"es", @"it", @"ja", @"ko", @"pl", @"cs", @"pt-BR", @"ru", @"th", @"tr",
+               @"vi", @"ar" ];
 }
 
 static BOOL CyanideLanguageIsSupported(NSString *code) {
@@ -34,6 +35,7 @@ NSString *CyanideLanguageNativeName(NSString *code) {
     if ([code isEqualToString:@"ja"]) return @"日本語";
     if ([code isEqualToString:@"ko"]) return @"한국어";
     if ([code isEqualToString:@"pl"]) return @"Polski";
+    if ([code isEqualToString:@"cs"]) return @"Čeština";
     if ([code isEqualToString:@"pt-BR"]) return @"Português (Brasil)";
     if ([code isEqualToString:@"ru"]) return @"Русский";
     if ([code isEqualToString:@"th"]) return @"ไทย";
@@ -60,6 +62,7 @@ NSString *CyanideLanguageSystemCode(void) {
         if ([preferred hasPrefix:@"ja"]) return @"ja";
         if ([preferred hasPrefix:@"ko"]) return @"ko";
         if ([preferred hasPrefix:@"pl"]) return @"pl";
+        if ([preferred hasPrefix:@"cs"]) return @"cs";
         if ([preferred hasPrefix:@"pt"]) return @"pt-BR";
         if ([preferred hasPrefix:@"ru"]) return @"ru";
         if ([preferred hasPrefix:@"th"]) return @"th";

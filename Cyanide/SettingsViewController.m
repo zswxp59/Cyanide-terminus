@@ -26,6 +26,7 @@
 #import "kexploit/terminus_backend.h"
 #import "kexploit/terminus_sbx.h"
 #import "kexploit/terminus_duo_selftest.h"
+#import "kexploit/terminus_a13_legacy.h"
 #import "kexploit/krw.h"
 #import "tweaks/sbcustomizer.h"
 #import "tweaks/location_services.h"
@@ -631,6 +632,10 @@ NSString * const kSettingsRunKRWFailedMessage =
     @"Failed: kernel primitives were not acquired. Please try running chain again.";
 NSString * const kSettingsRunNeedsRestartMessage =
     @"Restart your device, then run again.";
+// KASLR's freed-page scan found no usable kernel stack frames. Retrying in the
+// same boot repeats the failure; the next attempt needs a fresh boot.
+NSString * const kSettingsRunKASLRFailedMessage =
+    @"KASLR recovery failed. Restart your device, then run Terminus again.";
 
 // Auto-retry: when On, a chain run that fails to acquire KRW re-enters itself
 // instead of reporting failure, up to the attempt cap. Each attempt is an
@@ -8624,7 +8629,9 @@ void settings_battery_info_async(BOOL allowFullExploit,
                     if (!battery && !ready && !message) message = kSettingsFullExploitRequiredMessage;
                     if (!battery && ready && logError)
                         printf("[SYSINFO] battery log: %s\n", logError.UTF8String);
-                    if (ready && file_access_applies() && !terminus_backend_springboard_session_supported()) {
+                    if (ready && file_access_applies() &&
+                        !terminus_backend_springboard_session_supported() &&
+                        !TerminusA13LegacySessionSupported()) {
                         message = logError ?: @"The battery information could not be read. Check the log.";
                     } else if (ready) {
                         @synchronized (settings_rc_lock()) {
@@ -10579,8 +10586,12 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
             if (needsKernelPrimitiveStage) {
                 settings_progress(&step, total, "Racing kernel allocator for r/w primitives");
                 if (!settings_ensure_kexploit()) {
-                    runCompletionMessage = terminus_backend_needs_restart()
-                        ? kSettingsRunNeedsRestartMessage : kSettingsRunKRWFailedMessage;
+                    if (terminus_backend_kaslr_restart_required()) {
+                        runCompletionMessage = kSettingsRunKASLRFailedMessage;
+                    } else {
+                        runCompletionMessage = terminus_backend_needs_restart()
+                            ? kSettingsRunNeedsRestartMessage : kSettingsRunKRWFailedMessage;
+                    }
                     log_user("[RUN] %s\n", runCompletionMessage.UTF8String);
                     return;
                 }
@@ -10595,6 +10606,22 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
                 BOOL passed = (magic == 0x100000cfeedfacfULL);
                 log_user("[TERMINUS] self-test: base=%#llx magic=%#llx %s\n",
                          g_kernel_base, magic, passed ? "PASS" : "FAIL");
+                if (passed && [d boolForKey:@"TerminusLayoutSelfTest"]) {
+                    NSString *layoutError = nil;
+                    BOOL layoutPassed =
+                        TerminusDynamicLayoutSelfTest(&layoutError);
+                    if (layoutPassed) {
+                        log_user("[TERMINUS] layout self-test PASS\n");
+                    } else {
+                        log_user("[TERMINUS] layout self-test FAIL: %s\n",
+                                 layoutError.UTF8String ?: "unknown error");
+                    }
+                    runSucceeded = passed && layoutPassed;
+                    runCompletionMessage = layoutPassed ?
+                        @"Terminus dynamic layout test complete." :
+                        @"Terminus dynamic layout test failed.";
+                    return;
+                }
                 if (passed && [d boolForKey:@"TerminusPidHashSelfTest"]) {
                     // proc_find uses the hash descriptor at 0xfffffff00ada7058
                     // (not the separate struct-pid table at +0x68), and the
@@ -10945,15 +10972,40 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
                     remote_call_set_next_init_target_threads("SpringBoard", 1);
                     int rc = init_remote_call("SpringBoard", false);
                     uint64_t remotePid = 0;
+                    BOOL memoryPassed = YES;
+                    BOOL memoryTested = NO;
                     if (rc == 0) {
                         remotePid = do_remote_call_stable(5, "getpid",
                                                           0,0,0,0,0,0,0,0);
+                        // Opt-in extended check: exercise target malloc and the
+                        // iOS 27 tagged vm_map path for remote write/read/free.
+                        if ([d boolForKey:@"TerminusA13MemorySelfTest"]) {
+                            memoryTested = YES;
+                            memoryPassed = NO;
+                            uint64_t remoteBuf = do_remote_call_stable(5, "malloc",
+                                                                       0x40,0,0,0,0,0,0,0);
+                            if (remoteBuf) {
+                                uint8_t pattern[0x40], readback[0x40];
+                                memset(pattern, 0x5a, sizeof(pattern));
+                                memset(readback, 0, sizeof(readback));
+                                if (remote_write(remoteBuf, pattern, sizeof(pattern)) &&
+                                    remote_read(remoteBuf, readback, sizeof(readback)) &&
+                                    memcmp(pattern, readback, sizeof(readback)) == 0) {
+                                    memoryPassed = YES;
+                                }
+                                do_remote_call_stable(5, "free", remoteBuf,
+                                                      0,0,0,0,0,0,0);
+                            }
+                        }
                         destroy_remote_call();
                     }
                     remote_call_set_verbose(false);
-                    BOOL rcPassed = (rc == 0 && remotePid == sbPid && sbPid != 0);
-                    log_user("[TERMINUS] RemoteCall self-test: init=%d getpid=%#llx expected=%u %s\n",
-                             rc, remotePid, sbPid, rcPassed ? "PASS" : "FAIL");
+                    BOOL rcPassed = (rc == 0 && remotePid == sbPid && sbPid != 0 &&
+                                     memoryPassed);
+                    log_user("[TERMINUS] RemoteCall self-test: init=%d getpid=%#llx expected=%u memory=%s %s\n",
+                             rc, remotePid, sbPid,
+                             memoryTested ? (memoryPassed ? "PASS" : "FAIL") : "SKIP",
+                             rcPassed ? "PASS" : "FAIL");
                     passed = passed && rcPassed;
                 }
                 runSucceeded = passed;

@@ -196,7 +196,9 @@
         [message isEqualToString:kSettingsRunKRWFailedMessage] &&
         !remote_call_init_wedged();
     // Running again can't work until the device was restarted.
-    self.needsRestart = !success && [message isEqualToString:kSettingsRunNeedsRestartMessage];
+    self.needsRestart = !success &&
+        ([message isEqualToString:kSettingsRunNeedsRestartMessage] ||
+         [message isEqualToString:kSettingsRunKASLRFailedMessage]);
     [self.retryButton setTitle:self.needsRestart ? @"Restart…" : @"Run Again"
                       forState:UIControlStateNormal];
     BOOL showButton = canRetry || self.needsRestart;
@@ -215,7 +217,7 @@
 {
     UIAlertController *alert = [UIAlertController
         alertControllerWithTitle:@"Restart Needed"
-                         message:@"An earlier run didn't finish cleanly, so Cyanide can't run again until the device restarts.\n\n"
+                         message:@"Cyanide can't run again until the device restarts.\n\n"
                                  @"By hand: Settings → General → Shut Down, then turn the device on again.\n\n"
                                  @"With one tap: make a shortcut named “Restart Device” with the Shut Down action set to Restart. "
                                  @"Run Shortcut then starts it from here."

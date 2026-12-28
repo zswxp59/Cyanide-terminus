@@ -127,16 +127,19 @@ same fields for two builds. The resolved per-target globals and slides include
 A16/A20 `task_shared_region_slide 0x724`, A17 `0x648`, and A13 `0x540`.
 Existing A13 24B156 12,3/5 now select the complete `24B156A13Pro` target;
 `24B156A13` remains for compatibility. A13 `thread_mach_exc_type` in the new
-24B119/24B156 targets is kept at the A13-layout `0x3ac`; the older 24A446 A13
-references use `0xefc`, so this field needs hardware confirmation. The A13
-rcfinder values were low-confidence on some kernels.
+24B119/24B156 targets is kept at the A13-layout `0x3ac`. The three 24A446 A13
+selector rows had `0xefc`, past the end of the `0x5d0` thread; they were
+corrected to `0x3ac` on 2026-12-28, matching the live resolver's
+`thread_mach_exc_os_reason + 4`. The A13 rcfinder values were low-confidence on
+some kernels.
 
-The iPhone 11, 11 Pro, 11 Pro Max and SE 2 on 24A446 are **not admitted**.
-`tests/terminus-profiles` fails for all four: the 11 family has no exact-write
-template and the wrong zero template hash, and the SE 2's planes 93/94 need the
-two-map zero and read values its row does not have. Their RemoteCall targets
-also put `thread_mach_exc_type` at `0xefc`, past the end of the `0x5d0` thread;
-the other A13 builds use `0x3ac`.
+The iPhone 11, 11 Pro, 11 Pro Max and SE 2 on 24A446 are **preliminary tester
+targets**. The earlier static-Duo findings still describe those old rows: the
+11 family has no exact-write template and the wrong zero template hash, and the
+SE 2's planes 93/94 need the two-map zero and read values its row does not have.
+They no longer gate the new path: the current core selects carriers from the
+exact kernelcache and live ANE, and the A13 Legacy session uses the live layout
+resolver. No Cyanide on-device run on 24A446 has been reported yet.
 
 Still blocked: the beta-only iPhone 14 Pro Max (`iPhone15,3`) `24B5089g` build,
 for which no firmware/kernelcache or thread/task layout is available in this
@@ -291,8 +294,10 @@ metadata. `build_alias.h` maps these pairs to `24A446`:
 - `24A435` and `24A437`: `iPhone14,2`-`14,8`, `iPhone15,2`-`15,5`,
   `iPhone16,1`-`16,2`, `iPhone17,1`-`17,5`, `iPhone18,1`-`18,5`
 - `24A437` only (no `24A435` firmware exists): `iPhone19,2`, `iPhone19,3`,
-  `iPhone19,7`
+  `iPhone19,7`, `iPhone12,1`, `iPhone12,3`, `iPhone12,5`, `iPhone12,8`
 
 This proves the kernel addresses and layouts, not a run: no phone on 27.0 has
-run Cyanide with these profiles yet. The iPhone 11 and 12 families and SE 2 are
-blocked on 27.0.1, so they are not mapped.
+run Cyanide with these profiles yet. The A13 iPhone 11 family and SE 2 are now
+mapped on 24A437 only; they are preliminary 24A446 targets. The A14 iPhone 12
+family remains unmapped on 27.0: `iPhone13,1`/`iPhone13,4` are blocked on
+24A446, and `iPhone13,2`/`iPhone13,3` are admitted only on 24A446.

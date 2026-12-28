@@ -40,6 +40,7 @@
 #import "../terminus/sources/krw/duo_milestone.h"
 #import "../kexploit/kutils.h"
 #import "../kexploit/terminus_backend.h"
+#import "../kexploit/terminus_a13_legacy.h"
 #import "../kexploit/persistence.h"
 #import "../kexploit/xpaci.h"
 #import "../utils/process.h"
@@ -2646,6 +2647,7 @@ static void rc_temp_stray_or_crash_reply(ExceptionMessage *e, const char *where)
 bool remote_call_current_success(void)
 {
     if (remote_call_duo_session_active()) return true;
+    if (TerminusA13LegacySessionActive()) return true;
     return g_RC_success;
 }
 
@@ -2658,6 +2660,8 @@ int remote_call_current_pid(void)
 {
     if (remote_call_duo_session_active())
         return (int)krw_duo_general_session_pid();
+    if (TerminusA13LegacySessionActive())
+        return TerminusA13LegacySessionPID();
     return g_RC_pid;
 }
 
@@ -2798,6 +2802,18 @@ uint64_t do_remote_call_stable(int timeout, const char *name,
     uint64_t x0, uint64_t x1, uint64_t x2, uint64_t x3,
     uint64_t x4, uint64_t x5, uint64_t x6, uint64_t x7)
 {
+    if (TerminusA13LegacySessionActive()) {
+        uint64_t legacyArgs[8] = {x0, x1, x2, x3, x4, x5, x6, x7};
+        uint64_t result = 0;
+        __atomic_fetch_add(&g_rc_total_calls, 1, __ATOMIC_RELAXED);
+        BOOL ok = TerminusA13LegacyCallName(name, legacyArgs, &result);
+        t_rc_last_call_ok = ok;
+        g_RC_success = ok;
+        if (!ok)
+            printf("[A13 LEGACY] call %s failed\n", name ?: "?");
+        (void)timeout;
+        return ok ? result : 0;
+    }
     if (remote_call_duo_session_active()) {
         uint64_t duoArgs[8] = {x0, x1, x2, x3, x4, x5, x6, x7};
         uint64_t result = 0;
@@ -2860,6 +2876,19 @@ uint64_t do_remote_call_stable_addr(int timeout, uint64_t pcAddr, const char *na
     uint64_t x0, uint64_t x1, uint64_t x2, uint64_t x3,
     uint64_t x4, uint64_t x5, uint64_t x6, uint64_t x7)
 {
+    if (TerminusA13LegacySessionActive()) {
+        uint64_t legacyArgs[8] = {x0, x1, x2, x3, x4, x5, x6, x7};
+        uint64_t result = 0;
+        __atomic_fetch_add(&g_rc_total_calls, 1, __ATOMIC_RELAXED);
+        BOOL ok = TerminusA13LegacyCallAddress(pcAddr, legacyArgs, &result);
+        t_rc_last_call_ok = ok;
+        g_RC_success = ok;
+        if (!ok)
+            printf("[A13 LEGACY] call-addr %s 0x%llx failed\n",
+                   name ?: "?", (unsigned long long)pcAddr);
+        (void)timeout;
+        return ok ? result : 0;
+    }
     if (remote_call_duo_session_active()) {
         uint64_t duoArgs[8] = {x0, x1, x2, x3, x4, x5, x6, x7};
         uint64_t result = 0;
@@ -4080,6 +4109,12 @@ void abandon_remote_call(void) {
         remote_call_clear_duo_session();
         return;
     }
+    if (TerminusA13LegacySessionActive()) {
+        TerminusA13LegacySessionStop();
+        g_RC_vmMap = 0;
+        clear_remote_shmem_cache();
+        return;
+    }
     // Cleanup bypasses the detach gate: it restores/releases threads and is
     // part of the in-flight lifecycle — a pending detach must wait for it.
     remote_call_inflight_begin_ex("abandon", true);
@@ -4174,6 +4209,12 @@ void abandon_remote_call_internal(void) {
 int destroy_remote_call(void) {
     if (remote_call_duo_session_active()) {
         remote_call_clear_duo_session();
+        return 0;
+    }
+    if (TerminusA13LegacySessionActive()) {
+        TerminusA13LegacySessionStop();
+        g_RC_vmMap = 0;
+        clear_remote_shmem_cache();
         return 0;
     }
     // Cleanup bypasses the detach gate: restore must always run (see above).
@@ -4353,6 +4394,7 @@ int destroy_remote_call_internal(void) {
 
 bool remote_call_has_local_state(void) {
     if (remote_call_duo_session_active()) return true;
+    if (TerminusA13LegacySessionActive()) return true;
     return g_RC_vphoneBridge ||
            g_RC_taskAddr ||
            MACH_PORT_VALID(g_RC_firstExceptionPort) ||
@@ -4467,6 +4509,23 @@ struct VMShmem *get_shmem_for_page(uint64_t pageAddr)
     struct VMShmem newShmem = vm_map_remote_page(g_RC_vmMap, pageAddr);
     if (!newShmem.localAddress) {
         release_unmapped_shmem(&newShmem);
+        // iOS 27: a freshly mmap'd anonymous page has entry+0x28 == 0
+        // (VM_OBJECT_NULL) until it faults. Fault it in the target first
+        // (writable: memset(page,0,PAGE_SIZE); read-only: memchr(page,0xff,1)),
+        // then retry before clearing the whole shmem cache.
+        uint32_t faultProt = 0;
+        if (!remote_call_duo_session_active() &&
+            vm_map_entry_needs_fault(g_RC_vmMap, pageAddr, &faultProt)) {
+            if (faultProt & VM_PROT_WRITE) {
+                do_remote_call_stable(100, "memset", pageAddr, 0, (uint64_t)PAGE_SIZE, 0, 0, 0, 0, 0);
+            } else if (faultProt & VM_PROT_READ) {
+                do_remote_call_stable(100, "memchr", pageAddr, 0xff, 1, 0, 0, 0, 0, 0);
+            }
+            newShmem = vm_map_remote_page(g_RC_vmMap, pageAddr);
+        }
+    }
+    if (!newShmem.localAddress) {
+        release_unmapped_shmem(&newShmem);
         static volatile uint64_t shmemRetryEvents = 0;
         uint64_t events = __sync_add_and_fetch(&shmemRetryEvents, 1);
         if (events == 1 || (events % 64) == 0) {
@@ -4487,6 +4546,14 @@ struct VMShmem *get_shmem_for_page(uint64_t pageAddr)
 
 bool remote_read(uint64_t src, void *dst, uint64_t size)
 {
+    if (TerminusA13LegacySessionActive()) {
+        g_RC_vmMap = TerminusA13LegacyTargetVmMap();
+        pthread_once(&g_universal_ipc_mutex_once, init_universal_mutex);
+        pthread_mutex_lock(&g_universal_ipc_mutex);
+        bool res = remote_read_internal(src, dst, size);
+        pthread_mutex_unlock(&g_universal_ipc_mutex);
+        return res;
+    }
     if (remote_call_duo_session_active()) {
         NSError *duoError = nil;
         BOOL ok = krw_duo_general_read(src, dst, (size_t)size, &duoError);
@@ -4598,6 +4665,14 @@ void remote_hexdump(uint64_t remoteAddr, size_t size)
 
 bool remote_write(uint64_t dst, const void *src, uint64_t size)
 {
+    if (TerminusA13LegacySessionActive()) {
+        g_RC_vmMap = TerminusA13LegacyTargetVmMap();
+        pthread_once(&g_universal_ipc_mutex_once, init_universal_mutex);
+        pthread_mutex_lock(&g_universal_ipc_mutex);
+        bool res = remote_write_internal(dst, src, size);
+        pthread_mutex_unlock(&g_universal_ipc_mutex);
+        return res;
+    }
     if (remote_call_duo_session_active()) {
         NSError *duoError = nil;
         BOOL ok = krw_duo_general_write(dst, src, (size_t)size, &duoError);
@@ -5114,6 +5189,8 @@ uint64_t remote_call_current_process_generation(void)
 {
     if (remote_call_duo_session_active())
         return krw_duo_general_session_generation();
+    if (TerminusA13LegacySessionActive())
+        return TerminusA13LegacySessionGeneration();
     return g_RC_processGeneration;
 }
 
@@ -5150,6 +5227,29 @@ int init_remote_call(const char* process, bool useMigFilterBypass) {
         log_user("[RUN] Injection channel unavailable: a previous injection "
                  "wedged (the device may reboot on its own — the stuck thread "
                  "cannot be recovered). Restart Cyanide to continue.\n");
+        remote_call_note_init_failure(RemoteCallInitFailureOther, 0);
+        return -1;
+    }
+    // A13 / 39-bit Terminus sessions use upstream's Legacy engine. Route them
+    // here so every existing Cyanide caller (settings, tweak flows, the
+    // self-test) gets the same init/destroy contract as the 42-bit Duo path.
+    if (process && strcmp(process, "SpringBoard") == 0 &&
+        TerminusA13LegacyDevice()) {
+        if (!TerminusA13LegacySessionSupported()) {
+            NSString *reason = TerminusA13LegacyNeedsRestart()
+                ? @"A13 Legacy RemoteCall needs a device restart"
+                : @"A13 Legacy RemoteCall is not available";
+            printf("[A13 LEGACY] %s\n", reason.UTF8String);
+            log_user("[RC] %s\n", reason.UTF8String);
+            remote_call_note_init_failure(RemoteCallInitFailureOther, 0);
+            return -1;
+        }
+        NSString *legacyError = nil;
+        if (TerminusA13LegacySessionStart(&legacyError)) return 0;
+        printf("[A13 LEGACY] Session start failed: %s\n",
+               legacyError.UTF8String ?: "unknown error");
+        log_user("[RC] A13 Legacy session failed: %s\n",
+                 legacyError.UTF8String ?: "unknown error");
         remote_call_note_init_failure(RemoteCallInitFailureOther, 0);
         return -1;
     }

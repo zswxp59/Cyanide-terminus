@@ -132,6 +132,10 @@ struct VMEntryInfo {
 };
 void vm_map_iterate_entries(uint64_t vm_map_ptr, void (^itBlock)(uint64_t start, uint64_t end, uint64_t entry, BOOL *stop));
 bool vm_map_entry_info(uint64_t entryAddr, struct VMEntryInfo *out);
+// True when `address` resolves to a vm_map_entry whose +0x28 tagged object is
+// raw 0 (VM_OBJECT_NULL): a freshly mmap'd anonymous page that has not faulted
+// yet (iOS 27 only). `out_prot` receives VM_PROT_* bits (1=R, 2=W, 4=X).
+bool vm_map_entry_needs_fault(uint64_t vmMap, uint64_t address, uint32_t *out_prot);
 // Maps `len` bytes (page multiple) of `object` at object offset
 // `objectOffset` (page aligned) into this process; release with
 // vm_shmem_release(&shmem, len).

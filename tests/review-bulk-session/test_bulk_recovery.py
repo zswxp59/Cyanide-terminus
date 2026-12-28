@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Terminus bulk-session recovery tests; source-level only.
+"""Terminus bulk-session and carrier-recovery tests; source-level only.
 
-A force-quit leaves Documents/bulk_session.open behind. The next app launch
-used to refuse Terminus until a reboot. The bulk start now restores the two
-host_statistics64 output pointers before its first prime, so a same-boot
-leftover lease can be cleared and the chain can run again. Graceful exits also
-shut Terminus down even when the local g_kexploit_done flag was already
-cleared.
+Upstream krw_init owns the persistent carrier and krw_deinit ends any temporary
+bulk overlay, quiesces ANE, restores the socket queue, and closes its sockets.
+Cyanide's old backend-side lease/marker logic is therefore gone. The durability
+fixes that still matter live in the upstream split bulk implementation: both
+host_statistics64 output pointers are restored before the first prime, and the
+primary pointer is verified and repaired after the H18 freeze.
 """
 from pathlib import Path
 import unittest
@@ -24,27 +24,45 @@ class BulkRecoveryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.backend = (CY / "kexploit/terminus_backend.m").read_text()
-        cls.krw = (CY / "terminus/sources/krw/krw.m").read_text()
+        cls.bulk = (CY / "terminus/sources/krw/krw_bulk.m").read_text()
         cls.settings = (CY / "SettingsViewController.m").read_text()
 
-    def test_leftover_lease_can_be_recovered_same_boot(self):
-        admit = body(self.backend, "static bool TerminusBulkSessionAdmit(bool canRecover, NSString **error)")
-        self.assertIn("if (!canRecover) {", admit)
-        self.assertIn("clearing this boot's leftover bulk-session lease", admit)
-        self.assertIn("removeItemAtPath:path error:&removeError", admit)
+    def test_backend_lets_krw_own_the_bulk_lifecycle(self):
         start = body(self.backend, "int terminus_backend_start(void)")
-        self.assertIn("TerminusBulkSessionAdmit(true, &admitError)", start)
+        self.assertIn("int status = krw_init(", start)
+        self.assertNotIn("KRWStatusSlideStaged", start)
+        self.assertNotIn("TerminusBulkSessionAdmit", start)
+        self.assertNotIn("TerminusBulkSessionBegin", start)
+        self.assertNotIn("krw_kread_bulk_session_begin", start)
+        shutdown = body(self.backend, "bool terminus_backend_shutdown(void)")
+        self.assertIn("int status = krw_deinit();", shutdown)
+        self.assertNotIn("TerminusBulkSessionEnd", shutdown)
+        self.assertNotIn("krw_kread_bulk_session_end", shutdown)
+        self.assertIn("gTerminusCleanupIncomplete = true", shutdown)
+        restart = body(self.backend, "bool terminus_backend_needs_restart(void)")
+        self.assertIn("gTerminusCleanupIncomplete", restart)
+        self.assertIn("TerminusDuoCleanupRequiresReboot()", restart)
+        self.assertNotIn("TerminusBulkSessionLeftOpen", restart)
+        self.assertNotIn("TerminusBulkMarkerPath", self.backend)
 
     def test_bulk_begin_restores_output_pointers_before_prime(self):
-        begin = body(self.krw, "- (BOOL)beginBulkReadSessionWithError:(NSError **)error {")
-        restore = begin.index("bootstrapWrite64AtAddress:control + 0x18")
-        restore_ack = begin.index("bootstrapWrite64AtAddress:ackControl + 0x18")
-        prime = begin.index("HostStatisticsCacheCopy(")
+        begin = body(self.bulk, "- (BOOL)beginBulkReadSessionWithError:(NSError **)error {")
+        restore = begin.index("composedWrite64AtAddress:control + 0x18")
+        restore_ack = begin.index("composedWrite64AtAddress:ackControl + 0x18")
+        prime = begin.index("BulkHostStatisticsCacheCopy(")
         self.assertLess(restore, prime)
         self.assertLess(restore_ack, prime)
         self.assertIn("value:originalData", begin[restore:prime])
         self.assertIn("value:ackOriginalData", begin[restore_ack:prime])
         self.assertIn("bulk pre-prime output pointer restore failed", begin)
+
+    def test_bulk_freeze_repairs_the_primary_pointer(self):
+        begin = body(self.bulk, "- (BOOL)beginBulkReadSessionWithError:(NSError **)error {")
+        freeze = begin.index("KBULK FREEZE_POINTER")
+        repair = begin.index("write64ExactAtAddress:primaryPointerField", freeze)
+        self.assertIn("copyBulkReadAcknowledgedPointer:&pointerAfterFreeze", begin)
+        self.assertIn("waitForBulkReadDataPointer:originalData", begin[repair:])
+        self.assertIn("bulk primary-cache pointer restore failed", begin)
 
     def test_termination_always_closes_an_active_terminus_backend(self):
         inner = body(self.settings, "static void settings_terminal_kexploit_cleanup_sync_internal(const char *reason)")

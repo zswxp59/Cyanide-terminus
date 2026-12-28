@@ -147,12 +147,15 @@ class IPhone14ValidationTests(unittest.TestCase):
         self.assertIn("issue #123", profile["source"])
         self.assertIn("evidence", profile)
 
-    def test_kernel_comment_matches_the_profile(self):
-        comment = (ROOT / "Cyanide/terminus/sources/krw/target_profile.m").read_text()
-        start = comment.index('.identifier = "iphone14,7-24B156"')
-        block = comment[comment.rfind("// iPhone 14 (iphone14,7) / 24B156", 0, start):start]
-        self.assertIn("validated on hardware (issue #123)", block)
-        self.assertIn("no Cyanide", block)
+    def test_identity_manifest_keeps_the_iphone14_7_pair(self):
+        # Upstream removed per-target carrier metadata. Cyanide keeps only the
+        # canonical identifier row that its offset allowlist and helper use.
+        manifest = (ROOT / "Cyanide/terminus/sources/krw/target_profile.m").read_text()
+        self.assertIn(
+            '{ .identifier = "iphone14,7-24B156", .machine = "iPhone14,7", '
+            '.build = "24B156" },', manifest)
+        self.assertNotIn("zero_s9_h18.hwx", manifest)
+        self.assertNotIn("KRWCapabilityArbitraryMappedWrite", manifest)
 
 
 if __name__ == "__main__":

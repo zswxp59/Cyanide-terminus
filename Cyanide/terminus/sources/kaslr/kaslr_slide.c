@@ -845,10 +845,24 @@ static int kslide_main(int argc, char **argv)
 	printf("[*] iOS %s (%s), uid %d\n", ver, build, (int)getuid());
 
 	kslide_kc_unusable = 0;
-	if (kc_load() || ra_build()) {
+	if (kc_load()) {
 		kslide_kc_unusable = 1;
 		return 2;
 	}
+	char layout_reason[256] = {0};
+	if (krw_kernel_layout_resolve(kc, kc_len, &g_result.kernelLayout,
+	                              layout_reason, sizeof layout_reason) != 0 ||
+	    g_result.kernelLayout.staticKernelBase != kern_base) {
+		fprintf(stderr, "cannot derive the kernel layout: %s\n",
+		        layout_reason[0] ? layout_reason : "kernel base mismatch");
+		kslide_kc_unusable = 1;
+		return 2;
+	}
+	if (ra_build()) {
+		kslide_kc_unusable = 1;
+		return 2;
+	}
+	printf("[*] kernel layout derived from the exact kernelcache\n");
 	KVA_BAND = kern_base & KVA_MASK;
 	/* main can run more than once in a process (the app's Run button) */
 	free(votes);
