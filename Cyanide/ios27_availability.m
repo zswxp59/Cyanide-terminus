@@ -39,7 +39,11 @@ NSString *ios27_unavailable_key(NSString *enabledKey)
             kSettingsGravityLiteEnabled:     kLive,
             kSettingsThemerEnabled:          kLive,
             kSettingsSnowBoardLiteEnabled:   kLive,
-            kSettingsLiveWPEnabled:          kLive,
+            // kSettingsLiveWPEnabled unblocked: LiveWP is pure runtime ObjC
+            // messaging over the SpringBoard RemoteCall session (AVPlayer +
+            // AVPlayerLayer, window scan), with no build-specific offsets,
+            // so it rides the same Terminus RemoteCall path as the other
+            // session tweaks on iOS 27.
             kSettingsStageStripEnabled:      kLive,
             kSettingsFastLockXLiteEnabled:   kLive,
             kSettingsQuickLoaderEnabled:     kLive,
@@ -64,7 +68,7 @@ NSString *ios27_unavailable_section(NSInteger settingsSection)
         case SectionGravityLite:     return ios27_unavailable_key(kSettingsGravityLiteEnabled);
         case SectionThemer:          return ios27_unavailable_key(kSettingsThemerEnabled);
         case SectionSnowBoardLite:   return ios27_unavailable_key(kSettingsSnowBoardLiteEnabled);
-        case SectionLiveWP:          return ios27_unavailable_key(kSettingsLiveWPEnabled);
+        // SectionLiveWP intentionally falls through to nil (unblocked).
         case SectionFastLockXLite:   return ios27_unavailable_key(kSettingsFastLockXLiteEnabled);
         case SectionQuickLoader:     return ios27_unavailable_key(kSettingsQuickLoaderEnabled);
         case SectionRepoTweaks:      return ios27_unavailable_key(kSettingsRepoTweaksEnabled);
