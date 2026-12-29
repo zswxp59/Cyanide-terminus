@@ -1,0 +1,17 @@
+name: Canary Queue Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  linux-canary:
+    name: Linux canary
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "linux runner OK"
+
+  macos-canary:
+    name: macOS canary
+    runs-on: macos-latest
+    steps:
+      - run: echo "macos runner OK"
