@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
 
 jobs:
-  linux-canary:
-    name: Linux canary
-    runs-on: ubuntu-latest
+  canary-intel:
+    name: macOS Intel canary
+    runs-on: macos-15-intel
     steps:
-      - run: echo "linux runner OK"
+      - run: echo "macos intel runner OK"
 
-  macos-canary:
-    name: macOS canary
-    runs-on: macos-latest
+  canary-large:
+    name: macOS large canary
+    runs-on: macos-latest-large
     steps:
-      - run: echo "macos runner OK"
+      - run: echo "macos large runner OK"
