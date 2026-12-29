@@ -71,6 +71,18 @@ class BulkRecoveryTests(unittest.TestCase):
         outer = body(self.settings, "void settings_best_effort_termination_cleanup(const char *reason)")
         self.assertIn("!pm_fastkill_warm_session_exists() && !terminus_backend_is_active()", outer)
 
+    def test_root_access_reopens_reads_a_springboard_session_closed(self):
+        resume = body(self.backend, "bool terminus_backend_resume_bulk_reads(void)")
+        # Never while the SpringBoard session owns it, and never twice.
+        self.assertLess(resume.index("TerminusDuoGeneralSessionActive()"), resume.index("krw_kread_bulk_session_begin()"))
+        self.assertLess(resume.index("krw_kread_bulk_session_active()"), resume.index("krw_kread_bulk_session_begin()"))
+        sbx = (CY / "kexploit/terminus_sbx.m").read_text()
+        for name, first_read in (("static bool TSEscapeLocked(", "TSFindSelfProc()"),
+                                 ("int terminus_apfs_chown(", "TSWriteSelfProcOrZero()"),
+                                 ("int terminus_apfs_chmod(", "TSWriteSelfProcOrZero()")):
+            text = body(sbx, name)
+            self.assertLess(text.index("terminus_backend_resume_bulk_reads()"), text.index(first_read), name)
+
 
 if __name__ == "__main__":
     unittest.main()

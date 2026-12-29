@@ -508,7 +508,8 @@ typedef NS_ENUM(NSInteger, PackageDetailSection) {
         style = UIBarButtonItemStyleDone;
     } else if (intent != PackageQueueIntentNone) {
         title = @"Cancel";
-        tint = UIColor.secondaryLabelColor;
+        // Grey is for the buttons that do nothing ("Disabled").
+        tint = self.view.tintColor;
     } else if (installed && [self isLiveWPPackage] && [self hasSettingsBundle]) {
         title = @"Change Video";
         tint = self.view.tintColor;

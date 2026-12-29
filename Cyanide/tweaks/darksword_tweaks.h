@@ -22,6 +22,13 @@ void darksword_tweak_double_tap_check_in_session(const char *when);
 // clears the existing ones (SpringBoard's own clear, which also drops their
 // stored state) and makes SBApplication report none until the next respring.
 bool darksword_tweak_hide_new_app_dots_in_session(void);
+// No glass or blur behind the dock's icons, until the next respring. On iOS 27
+// the icons sit inside the glass view, so they move to a plain one that takes
+// its place; before that the background is a separate view and is hidden.
+bool darksword_tweak_hide_dock_background_in_session(void);
+// No page dots on the Home Screen, until the next respring. Only the dots: the
+// control around them stays, because the Search button's tap goes through it.
+bool darksword_tweak_hide_page_dots_in_session(void);
 
 // Extends the lock-screen idle timer (the short "dim then sleep" countdown
 // that is separate from Settings > Auto-Lock) to the given number of seconds.
@@ -45,6 +52,8 @@ typedef enum {
     DSTweakBacklightFade,
     DSTweakDoubleTapLock,
     DSTweakDragCoefficient,
+    DSTweakDockBackground,
+    DSTweakPageDots,
     DSTweakCount
 } DSTweak;
 

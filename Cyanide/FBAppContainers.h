@@ -49,3 +49,7 @@ void fb_containers_reset(void);
 // Every app data container (/var/mobile/Containers/Data/Application) that
 // belongs to a known app, installed or built-in. Blocking.
 NSArray<FBAppContainer *> *fb_app_data_containers(void);
+// The apps in SpringBoard's saved Home Screen layout (pages, folders, Dock and
+// App Library). For iOS 27, where the containers' metadata can't be read.
+// path is nil and displayName is the identifier. Blocking.
+NSArray<FBAppContainer *> *fb_home_screen_apps(void);

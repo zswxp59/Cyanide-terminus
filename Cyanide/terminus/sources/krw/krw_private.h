@@ -7,6 +7,7 @@ NS_ASSUME_NONNULL_BEGIN
 // restores the socket before it returns to normal buffer reads and writes.
 FOUNDATION_EXPORT int krw_kread_bulk_session_begin(void);
 FOUNDATION_EXPORT int krw_kread_bulk_session_end(void);
+FOUNDATION_EXPORT BOOL krw_kread_bulk_session_active(void);
 FOUNDATION_EXPORT int krw_kwrite64_observed(uint64_t kaddr, uint64_t value);
 FOUNDATION_EXPORT int krw_kmax64(uint64_t kaddr, uint64_t value);
 /// Exact aligned-qword store. Uses the active socket carrier when available,

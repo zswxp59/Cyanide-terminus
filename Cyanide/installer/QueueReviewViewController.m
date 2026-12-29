@@ -8,7 +8,9 @@
 #import "PackageQueue.h"
 #import "PackageCatalog.h"
 #import "InstallProgressViewController.h"
+#import "PackageDetailViewController.h"
 #import "../LogTextView.h"
+#import "../Localization/CyanideLanguage.h"
 #import "../SettingsViewController.h"
 
 typedef NS_ENUM(NSInteger, QueueReviewSection) {
@@ -443,10 +445,93 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
     cell.detailTextLabel.font = [UIFont systemFontOfSize:12.0];
     UIColor *queueIconColor = (s == QueueReviewSectionReApply) ? UIColor.tertiaryLabelColor : CYSpectrumColor((NSUInteger)indexPath.row);
     cell.imageView.image = CYIconBadgeImage(pkg.symbolName, queueIconColor, 32.0);
-    cell.selectionStyle = UITableViewCellSelectionStyleNone;
-    cell.accessoryView = nil;
-    cell.accessoryType = UITableViewCellAccessoryNone;
+    cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+    cell.accessoryView = [self canApplyAlone:pkg] ? [self applyAloneAccessoryForPackage:pkg] : nil;
+    cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     return cell;
+}
+
+// Repo tweaks share one QuickLoader stage, so only the built-in ones can run
+// by themselves.
+- (BOOL)canApplyAlone:(Package *)pkg
+{
+    return pkg.kind == PackageInstallKindToggle && pkg.enabledKey.length > 0;
+}
+
+// A play button next to the usual arrow (an accessory view replaces it).
+- (UIView *)applyAloneAccessoryForPackage:(Package *)pkg
+{
+    __weak typeof(self) weakSelf = self;
+    UIButton *play = [UIButton systemButtonWithPrimaryAction:[UIAction actionWithHandler:^(UIAction *_) {
+        [weakSelf confirmApplyOnly:pkg];
+    }]];
+    UIImageSymbolConfiguration *size = [UIImageSymbolConfiguration configurationWithPointSize:22.0];
+    [play setImage:[UIImage systemImageNamed:@"play.circle" withConfiguration:size] forState:UIControlStateNormal];
+    play.accessibilityLabel = CyanideLocalized(@"Apply Now");
+    play.frame = CGRectMake(0.0, 0.0, 44.0, 44.0);
+
+    UIImageView *arrow = [[UIImageView alloc] initWithImage:
+        [UIImage systemImageNamed:@"chevron.forward"
+                withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:13.0 weight:UIImageSymbolWeightSemibold]]];
+    arrow.tintColor = UIColor.tertiaryLabelColor;
+    arrow.contentMode = UIViewContentModeCenter;
+    arrow.frame = CGRectMake(46.0, 0.0, 14.0, 44.0);
+
+    UIView *box = [[UIView alloc] initWithFrame:CGRectMake(0.0, 0.0, 60.0, 44.0)];
+    [box addSubview:play];
+    [box addSubview:arrow];
+    return box;
+}
+
+- (void)confirmApplyOnly:(Package *)pkg
+{
+    UIAlertController *ac = [UIAlertController alertControllerWithTitle:pkg.name
+                                                                message:@"Apply only this tweak now? The rest of the queue stays as it is."
+                                                         preferredStyle:UIAlertControllerStyleAlert];
+    [ac addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    __weak typeof(self) weakSelf = self;
+    UIAlertAction *apply = [UIAlertAction actionWithTitle:@"Apply Now" style:UIAlertActionStyleDefault handler:^(UIAlertAction *_) {
+        [weakSelf applyOnly:pkg];
+    }];
+    [ac addAction:apply];
+    ac.preferredAction = apply;
+    [self presentViewController:ac animated:YES completion:nil];
+}
+
+- (void)applyOnly:(Package *)pkg
+{
+    if ([PackageQueue sharedQueue].isCommitting || settings_run_in_flight()) {
+        [self presentInstallStillRunningAlert];
+        return;
+    }
+    InstallProgressViewController *vc = [[InstallProgressViewController alloc] init];
+    vc.keepsQueueOpen = YES;
+    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
+    nav.modalPresentationStyle = UIModalPresentationAutomatic;
+    [self presentViewController:nav animated:YES completion:^{
+        log_user("[INSTALLER] ── Applying only %s ──\n", pkg.name.UTF8String);
+        if (![[PackageQueue sharedQueue] commitOnlyPackage:pkg]) {
+            [nav dismissViewControllerAnimated:YES completion:^{
+                [self presentInstallStillRunningAlert];
+            }];
+        }
+    }];
+}
+
+// A tweak with its own settings opens them; one without opens its package
+// page. Pushed here rather than in the Settings tab, so Back returns to the
+// queue whichever tab it was opened from.
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    NSArray<Package *> *packages = [self packagesForSection:indexPath.section];
+    if (indexPath.row >= (NSInteger)packages.count) return;
+
+    Package *pkg = packages[indexPath.row];
+    UIViewController *page = pkg.settingsSection != NSIntegerMax && !pkg.isInstallDisabled
+        ? [[SettingsViewController alloc] initWithUnderlyingSection:pkg.settingsSection bundleTitle:pkg.name]
+        : [[PackageDetailViewController alloc] initWithPackage:pkg];
+    [self.navigationController pushViewController:page animated:YES];
 }
 
 - (UISwipeActionsConfiguration *)tableView:(UITableView *)tableView

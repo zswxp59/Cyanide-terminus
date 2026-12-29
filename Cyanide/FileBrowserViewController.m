@@ -6,6 +6,8 @@
 #import "FileBrowserViewController.h"
 #import "utils/file_access.h"
 #import "SettingsViewController.h"
+#import "kexploit/kexploit_opa334.h"
+#import "kexploit/terminus_sbx.h"
 #import "PlistEditorViewController.h"
 #import "FBAppContainers.h"
 #import "CleanerCustomTargets.h"
@@ -2291,6 +2293,8 @@ static NSString *fb_place_title(NSString *path)
 @property (nonatomic, strong) UISearchController *searchCtrl;
 @property (nonatomic, assign) NSUInteger loadedOptionsGeneration;
 @property (nonatomic, assign) BOOL loadedViaRoot;   // listed through launchd root (read-only)
+@property (nonatomic, assign) BOOL askedForRoot;             // this folder already offered a run
+@property (nonatomic, assign) BOOL offerRootOnAppear;        // the listing was faster than the screen
 @property (nonatomic, assign) NSUInteger reloadRequest;      // newest reload; older results are dropped
 @property (nonatomic, assign) NSUInteger loadedFsGeneration;
 @property (nonatomic, assign) BOOL listingIncomplete;        // root listing was cut short
@@ -2745,6 +2749,7 @@ static void fb_open_wq_files(void)
 - (void)pullToRefresh
 {
     if (fb_is_container_parent(self.path)) fb_containers_reset();   // apps may have changed
+    self.askedForRoot = NO;
     [self reload];
 }
 
@@ -2796,6 +2801,7 @@ static void fb_open_wq_files(void)
 - (void)viewDidAppear:(BOOL)animated
 {
     [super viewDidAppear:animated];
+    if (self.offerRootOnAppear) [self offerRootAccessThenReload];
     fb_note_recent(self.path);
     [self updateBarButtons];   // Recent and the favorite state
     [self notifyLeftoverBackupsIfNeeded];
@@ -2910,6 +2916,9 @@ static void fb_open_wq_files(void)
         a.state = [d boolForKey:key] ? UIMenuElementStateOn : UIMenuElementStateOff;
         return a;
     };
+    UIAction *rootAccess = [UIAction actionWithTitle:@"Root Access (read-only)" image:nil identifier:nil
+                                             handler:^(UIAction *x) { [weakOptions toggleRootAccess]; }];
+    rootAccess.state = fb_root_access_on() ? UIMenuElementStateOn : UIMenuElementStateOff;
     NSMutableArray<UIMenuElement *> *appItems = [NSMutableArray array];
     if (self.container && ![fb_canonical_path(self.path) isEqualToString:self.container.path])
         [appItems addObject:[UIAction actionWithTitle:@"Go to Container Top"
@@ -2948,7 +2957,7 @@ static void fb_open_wq_files(void)
         ]],
         [UIMenu menuWithTitle:@"Access" image:nil identifier:nil options:UIMenuOptionsDisplayInline
                      children:settings_root_browser_available()
-                         ? @[ option(@"Root Access (read-only)", kSettingsFileBrowserRootAccess) ] : @[]],
+                         ? @[ rootAccess ] : @[]],
         [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline
                      children:file_access_applies() ? @[
             [UIAction actionWithTitle:@"WQ Files on GitHub" image:[UIImage systemImageNamed:@"arrow.up.right.square"]
@@ -2986,6 +2995,32 @@ static void fb_open_wq_files(void)
         [items addObject:[[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"plus"] menu:menu]];
     }
     self.navigationItem.rightBarButtonItems = items;
+}
+
+// Turning it on asks for kernel access when there is none, and stays off if
+// that is declined or fails.
+- (void)toggleRootAccess
+{
+    void (^set)(BOOL) = ^(BOOL on) {
+        [NSUserDefaults.standardUserDefaults setBool:on forKey:kSettingsFileBrowserRootAccess];
+        g_fb_options_generation++;
+        [self updateBarButtons];
+        [self reload];
+    };
+    if (fb_root_access_on()) { set(NO); return; }
+    self.askedForRoot = YES;
+    settings_ensure_root_browser_async(self, ^(BOOL ready) { if (ready) set(YES); });
+}
+
+// Root Access was left on, but this boot has no access yet.
+- (void)offerRootAccessThenReload
+{
+    if (self.askedForRoot) return;
+    self.offerRootOnAppear = !self.view.window;
+    if (self.offerRootOnAppear || self.navigationController.topViewController != self) return;
+    self.askedForRoot = YES;
+    __weak typeof(self) weakSelf = self;
+    settings_ensure_root_browser_async(self, ^(BOOL ready) { if (ready) [weakSelf reload]; });
 }
 
 - (void)toggleWriteMode
@@ -3365,6 +3400,13 @@ static void fb_open_wq_files(void)
                 return;
             }
             status = rootErr ?: @"This folder is not readable, even as root.";
+            if (file_access_applies() ? !terminus_sbx_is_escaped() : !kexploit_krw_ready()) {
+                status = @"Root Access needs kernel access. Pull down to start a run.";
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    typeof(self) me = weakSelf;
+                    if (me && request == me.reloadRequest) [me offerRootAccessThenReload];
+                });
+            }
         }
 
         // Hidden (dot) and unreadable items are left out unless enabled in
@@ -3727,6 +3769,19 @@ static void fb_open_wq_files(void)
                                              animated:YES];
         return;
     }
+    if (e.viaRoot) {
+        __weak typeof(self) weakSelf = self;
+        settings_ensure_root_browser_async(self, ^(BOOL ready) {
+            if (ready && weakSelf.view.window) [weakSelf openFile:e];
+        });
+        return;
+    }
+    [self openFile:e];
+}
+
+- (void)openFile:(FBEntry *)e
+{
+    UITableView *tableView = self.tableView;
     // Probing and parsing a plist happens off-main (a FIFO or a huge file
     // must never stall the UI); the screen is pushed when that's done.
     NSString *path = e.path;

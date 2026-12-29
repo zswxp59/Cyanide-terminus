@@ -477,7 +477,8 @@ FBAppContainer *fb_related_container(FBAppContainer *container)
 NSArray<FBAppContainer *> *fb_app_data_containers(void)
 {
     NSMutableArray<FBAppContainer *> *out = [NSMutableArray array];
-    for (NSString *uuid in [NSFileManager.defaultManager contentsOfDirectoryAtPath:kDataParent error:nil]) {
+    NSArray<NSString *> *uuids = [NSFileManager.defaultManager contentsOfDirectoryAtPath:kDataParent error:nil];
+    for (NSString *uuid in uuids) {
         FBAppContainer *c = fb_container_for_path([kDataParent stringByAppendingPathComponent:uuid], NO);
         // Only containers of an app we can name (not leftovers or unknowns).
         if (c.kind != FBContainerKindData) continue;
@@ -489,6 +490,58 @@ NSArray<FBAppContainer *> *fb_app_data_containers(void)
             c.systemApp = [c.identifier hasPrefix:@"com.apple."];
             [out addObject:c];
         }
+    }
+    if (!out.count) {
+        NSError *error = nil;
+        if (uuids.count)
+            (void)[NSData dataWithContentsOfFile:[NSString pathWithComponents:@[ kDataParent, uuids.firstObject, kMetadataName ]]
+                                         options:0 error:&error];
+        NSError *cause = error.userInfo[NSUnderlyingErrorKey] ?: error;
+        printf("[FILES] no app identified in %lu app folders%s%s\n", (unsigned long)uuids.count,
+               cause ? ": " : "", cause ? cause.localizedDescription.UTF8String : "");
+    }
+    return out;
+}
+
+// Bundle IDs in an IconState list. Items are IDs, or dictionaries: folders have
+// their own iconLists, widgets have none and are skipped. Web clips are IDs
+// without a dot.
+static void fb_collect_layout_apps(id item, NSMutableOrderedSet<NSString *> *out, NSUInteger depth)
+{
+    if (depth > 8) return;
+    if ([item isKindOfClass:NSString.class]) {
+        if ([item containsString:@"."]) [out addObject:item];
+    } else if ([item isKindOfClass:NSArray.class]) {
+        for (id child in item) fb_collect_layout_apps(child, out, depth + 1);
+    } else if ([item isKindOfClass:NSDictionary.class]) {
+        for (NSString *key in @[ @"buttonBar", @"iconLists", @"ignored" ])
+            fb_collect_layout_apps(item[key], out, depth + 1);
+    }
+}
+
+NSArray<FBAppContainer *> *fb_home_screen_apps(void)
+{
+    NSMutableOrderedSet<NSString *> *ids = [NSMutableOrderedSet orderedSet];
+    for (NSString *name in @[ @"IconState.plist", @"DesiredIconState.plist" ]) {
+        NSString *path = [@"/private/var/mobile/Library/SpringBoard" stringByAppendingPathComponent:name];
+        NSError *error = nil;
+        NSData *data = [NSData dataWithContentsOfFile:path options:0 error:&error];
+        id layout = data ? [NSPropertyListSerialization propertyListWithData:data options:0 format:NULL error:&error] : nil;
+        if ([layout isKindOfClass:NSDictionary.class]) fb_collect_layout_apps(layout, ids, 0);
+        NSError *cause = error.userInfo[NSUnderlyingErrorKey] ?: error;
+        printf("[FILES] %s: %lu apps%s%s\n", name.UTF8String, (unsigned long)ids.count,
+               cause ? ", " : "", cause ? cause.localizedDescription.UTF8String : "");
+        if (ids.count) break;
+    }
+    NSMutableArray<FBAppContainer *> *out = [NSMutableArray array];
+    for (NSString *identifier in ids) {
+        FBAppContainer *c = [FBAppContainer new];
+        c.kind = FBContainerKindData;
+        c.identifier = identifier;
+        c.displayName = identifier;
+        c.systemApp = [identifier hasPrefix:@"com.apple."];
+        c.icon = fb_app_icon(@"", identifier);
+        [out addObject:c];
     }
     return out;
 }

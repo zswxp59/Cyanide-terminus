@@ -115,6 +115,64 @@
 		<string>アップデートはブロックされています。次回の再起動から有効になります。</string>
 		<key>Updates are not blocked.</key>
 		<string>アップデートはブロックされていません。</string>
+		<key>This isn't supported on the iPhone 11 family and iPhone SE (2nd generation) on iOS 27 yet. Nothing was changed.</key>
+		<string>iOS 27のiPhone 11シリーズとiPhone SE（第2世代）ではまだ対応していません。何も変更されていません。</string>
+		<key>The file could not be read.</key>
+		<string>ファイルを読み取れませんでした。</string>
+		<key>Parallax</key>
+		<string>視差効果</string>
+		<key>AirDrop for Everyone</key>
+		<string>AirDropをすべての人に許可</string>
+		<key>Liquid Glass</key>
+		<string>Liquid Glass</string>
+		<key>Turn Off Parallax</key>
+		<string>視差効果をオフにする</string>
+		<key>Restore Parallax</key>
+		<string>視差効果を元に戻す</string>
+		<key>Remove the 10-Minute Limit</key>
+		<string>10分の制限を解除</string>
+		<key>Restore the 10-Minute Limit</key>
+		<string>10分の制限を元に戻す</string>
+		<key>Remove Dock Highlight</key>
+		<string>Dockのハイライトを削除</string>
+		<key>Remove Folder Highlights</key>
+		<string>フォルダのハイライトを削除</string>
+		<key>Remove Widget Highlights</key>
+		<string>ウィジェットのハイライトを削除</string>
+		<key>Remove Glass Shadows</key>
+		<string>ガラスの影を削除</string>
+		<key>Dock Without Glass</key>
+		<string>ガラスなしのDock</string>
+		<key>Lock Screen Without Glass</key>
+		<string>ガラスなしのロック画面</string>
+		<key>Apply Glass Settings</key>
+		<string>ガラスの設定を適用</string>
+		<key>Restore All Glass</key>
+		<string>ガラスをすべて元に戻す</string>
+		<key>Parallax is turned off. Respring now to apply?</key>
+		<string>視差効果をオフにしました。今すぐRespringして適用しますか?</string>
+		<key>Parallax is back to normal. Respring now to apply?</key>
+		<string>視差効果を元に戻しました。今すぐRespringして適用しますか?</string>
+		<key>Parallax is turned off.</key>
+		<string>視差効果はオフです。</string>
+		<key>Parallax is on.</key>
+		<string>視差効果はオンです。</string>
+		<key>The 10-minute limit is removed. Now choose Everyone in the AirDrop settings.</key>
+		<string>10分の制限を解除しました。AirDropの設定で「すべての人」を選択してください。</string>
+		<key>The 10-minute limit is back. Check who can send to you in the AirDrop settings.</key>
+		<string>10分の制限を元に戻しました。AirDropの設定で、誰から受信できるかを確認してください。</string>
+		<key>The 10-minute limit is removed.</key>
+		<string>10分の制限は解除されています。</string>
+		<key>The 10-minute limit is active.</key>
+		<string>10分の制限は有効です。</string>
+		<key>The glass settings are saved. Respring now to apply?</key>
+		<string>ガラスの設定を保存しました。今すぐRespringして適用しますか?</string>
+		<key>The glass is back to normal. Respring now to apply?</key>
+		<string>ガラスを元に戻しました。今すぐRespringして適用しますか?</string>
+		<key>The switches now show the saved settings.</key>
+		<string>スイッチに保存済みの設定が表示されています。</string>
+		<key>Root Access needs kernel access. Pull down to start a run.</key>
+		<string>Rootアクセスにはカーネルアクセスが必要です。下に引いて開始してください。</string>
 		<key>System Cleanup</key>
 		<string>システムクリーンアップ</string>
 		<key>The Location Services request was superseded before it finished.</key>
@@ -201,6 +259,8 @@
 		<string>インストーラの変更をすぐに適用</string>
 		<key>Apply Lock Screen Duration</key>
 		<string>ロック画面の表示時間を適用</string>
+		<key>Apply only this tweak now? The rest of the queue stays as it is.</key>
+		<string>このTweakだけを今すぐ適用しますか？キューの残りはそのまま残ります。</string>
 		<key>Apply Now</key>
 		<string>今すぐ適用</string>
 		<key>Apply Pairing Override</key>
@@ -799,6 +859,12 @@
 		<string>元に戻す</string>
 		<key>Review Folders</key>
 		<string>フォルダを確認</string>
+		<key>Close Cyanide?</key>
+		<string>Cyanideを閉じますか？</string>
+		<key>Close Cyanide</key>
+		<string>Cyanideを閉じる</string>
+		<key>To apply more tweaks, close Cyanide and open it again. No restart is needed. Tweaks you turned on in this run stay queued; add anything else to the queue again.</key>
+		<string>さらに調整を適用するには、Cyanideを閉じてもう一度開いてください。再起動は不要です。今回の実行でオンにした調整はキューに残ります。それ以外はもう一度追加してください。</string>
 		<key>Run Again</key>
 		<string>もう一度実行</string>
 		<key>Run Exploit</key>

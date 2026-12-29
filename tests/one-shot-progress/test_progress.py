@@ -8,8 +8,11 @@ def body(sig):
 read = body("- (void)runLockScreenDurationRead")
 assert read.index("settings_read_lock_screen_duration_file(") < read.index("settings_ensure_explicit_krw_async(")
 f = body("static BOOL settings_read_lock_screen_duration_file(long long *seconds)")
-assert "com.apple.springboard.plist" in f and "SBMinimumLockscreenIdleTime" in f
-assert "if (!plist) {" in f and "write" not in f.lower()     # unreadable isn't "not set"
+assert "cy_lock_duration_read(seconds)" in f and "cy_lock_duration_set" not in f
+L = (pathlib.Path(__file__).resolve().parents[2] / "Cyanide/tweaks/lock_duration.m").read_text()
+assert '@"com.apple.springboard"' in L and '@"SBMinimumLockscreenIdleTime"' in L
+i = L.index("static BOOL lsd_read("); f = L[i:L.index("\n}\n", i)]
+assert "if (!plist) {" in f and "CFPreferences" not in f     # unreadable isn't "not set"
 # Shown before the work starts, removed before the result or an early return.
 for sig, work in {
     "- (void)performLockScreenDurationRead": "settings_read_lock_screen_duration()",

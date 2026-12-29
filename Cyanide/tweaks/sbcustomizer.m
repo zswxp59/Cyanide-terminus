@@ -309,6 +309,7 @@ static bool auto_add_app_to_dock(uint64_t iconCtrl, int dockIcons, const char *b
         // (ok = arrangeOK && dockAppOK), which showed a spurious "pending change"
         // on devices without that app (e.g. iOS 17 test devices without Watusi).
         printf("[SBC:DOCKAPP] app not installed bundle=%s — skipping (not a failure)\n", bundleID);
+        log_user("[SBC] Dock app %s isn't installed, so nothing was added. Pick another with Choose Dock App.\n", bundleID);
         return true;
     }
 
@@ -327,6 +328,7 @@ static bool auto_add_app_to_dock(uint64_t iconCtrl, int dockIcons, const char *b
     if (dockCount >= (uint64_t)dockIcons) {
         printf("[SBC:DOCKAPP] dock full count=%llu capacity=%d bundle=%s\n",
                dockCount, dockIcons, bundleID);
+        log_user("[SBC] The Dock is full, so %s wasn't added. Raise Dock icons or move an app out of the Dock.\n", bundleID);
         return false;
     }
 
@@ -366,6 +368,7 @@ static bool auto_add_app_to_dock(uint64_t iconCtrl, int dockIcons, const char *b
     if (!r_is_objc_ptr(sourceModel)) {
         printf("[SBC:DOCKAPP] top-level source not found; refusing duplicate insertion bundle=%s\n",
                bundleID);
+        log_user("[SBC] %s isn't on a Home Screen page, so it wasn't added to the Dock. Move it out of its folder or the App Library first.\n", bundleID);
         return false;
     }
 

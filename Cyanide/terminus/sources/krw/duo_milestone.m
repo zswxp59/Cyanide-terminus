@@ -98,6 +98,7 @@ uint32_t TerminusResolvedThreadROTaskOffset;
 uint32_t TerminusResolvedTaskSharedSlideOffset;
 
 static BOOL gRCDuoCleanupRequiresReboot;
+static BOOL gRCDuoCleanupReopenSuffices;
 static BOOL gRCDuoHelperQuarantined;
 static pid_t gRCDuoCleanupRebootTargetPID;
 static _Atomic pid_t gRCTargetPIDHint;
@@ -108,21 +109,26 @@ static _Thread_local BOOL gRCTargetPIDFromHint;
 static const uint32_t kRCDuoHelperTransportTimeoutMs = 45000;
 static pid_t RCTargetPIDFromArguments(void);
 static BOOL RCTargetPIDWasHinted(void);
+static int RCDuoProbePID(pid_t pid);
 
 BOOL TerminusDuoCleanupRequiresReboot(void) {
     if (!gRCDuoCleanupRequiresReboot) return NO;
     // The retained handler lives on the old SpringBoard target thread. If
     // SpringBoard has restarted, that process/thread is gone; the latch should
     // not force a device reboot when a new SpringBoard can be targeted.
-    if (gRCDuoCleanupRebootTargetPID > 0) {
-        pid_t current = RCTargetPIDFromArguments();
-        if (current > 0 && current != gRCDuoCleanupRebootTargetPID) {
-            gRCDuoCleanupRequiresReboot = NO;
-            gRCDuoCleanupRebootTargetPID = 0;
-            return NO;
-        }
+    // Ask the system, not the PID hint: that can still be the one from before a
+    // respring while the session found the real SpringBoard by name.
+    if (gRCDuoCleanupRebootTargetPID > 0 &&
+        RCDuoProbePID(gRCDuoCleanupRebootTargetPID) == ESRCH) {
+        gRCDuoCleanupRequiresReboot = NO;
+        gRCDuoCleanupRebootTargetPID = 0;
+        return NO;
     }
     return YES;
+}
+
+BOOL TerminusDuoCleanupReopenSuffices(void) {
+    return gRCDuoCleanupReopenSuffices && TerminusDuoCleanupRequiresReboot();
 }
 
 /* iPhone16,2 / 24A446 keeps the older 0xfffffff... kernel layout whose VA
@@ -11694,6 +11700,7 @@ static BOOL RCRunDuoRemoteCall(BOOL runOverlay, BOOL runFiveIcon,
     BOOL targetParked = NO;
     BOOL postTargetQuiesced = NO;
     BOOL targetNoPtrauthEnabled = NO;
+    BOOL machineFlagsLeft = NO;
     RCDuoPACSigner pacSigner;
     RCInitializePACSigner(&pacSigner);
     RCDuoExceptionMessage firstException = {0};
@@ -12484,6 +12491,7 @@ cleanup:
                     @"RC DUO HANDLER machine_flags=0x%016llx restored=1",
                     restoredFlags);
             } else {
+                machineFlagsLeft = YES;
                 gRCDuoCleanupRequiresReboot = YES;
                 gRCDuoCleanupRebootTargetPID = springBoardPID;
                 RCLog(logger,
@@ -12499,6 +12507,7 @@ cleanup:
     // thread_set_exception_ports may replace and retire the captured threads_ro
     // allocation.  Never write targetTro+exc_actions after helper completion;
     // retain the live receive right until reboot instead.
+    gRCDuoCleanupReopenSuffices = NO;
     if (actionsMayBeInstalled && !targetGone) {
         gRCDuoCleanupRequiresReboot = YES;
         gRCDuoCleanupRebootTargetPID = springBoardPID;
@@ -12569,6 +12578,7 @@ cleanup:
     }
 
     BOOL helperReleaseSafe = postTargetQuiesced;
+    BOOL helpersReleased = YES;
     if (!targetParked && !helperReleaseSafe &&
         (MACH_PORT_VALID(dummyThreadMach) ||
          MACH_PORT_VALID(pacSigner.thread))) {
@@ -12584,6 +12594,7 @@ cleanup:
             thread_terminate(dummyThreadMach);
             mach_port_deallocate(mach_task_self(), dummyThreadMach);
         } else {
+            helpersReleased = NO;
             RCLog(logger,
                 @"RC DUO CLEANUP dummy_quarantined=1 reason=mutex-or-unload-unproven reboot_required=1");
         }
@@ -12592,11 +12603,18 @@ cleanup:
         if (helperReleaseSafe && !pacSigner.optionsMarked) {
             RCDestroyPACSigner(&pacSigner);
         } else {
+            helpersReleased = NO;
             RCLog(logger,
                   @"RC DUO CLEANUP pac_signer_quarantined=1 reboot_required=1");
             RCDuoParkPACSigner(&pacSigner, logger);
         }
     }
+    // Everything but the handler was put back. The handler's receive right goes
+    // with this process, and the next one's session replaces the dead handler:
+    // seen on an iPhone18,2, same SpringBoard, new Cyanide process.
+    gRCDuoCleanupReopenSuffices = success && helpersReleased && !machineFlagsLeft &&
+        !gRCDuoHelperQuarantined && !targetParked && !injectionPatched &&
+        !guardPatched && !guardFieldsPatched;
     if (!actionsMayBeInstalled) RCDestroyPort(exceptionPort);
     if (!success && error) {
         *error = operationError ?: RCError(99, @"Duo RemoteCall failed");

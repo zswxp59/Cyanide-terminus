@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The update blocker runs on real files here: it keeps other settings and can be undone."""
-import pathlib, plistlib, subprocess, tempfile
+import os, pathlib, plistlib, subprocess, tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / "Cyanide/tweaks/update_blocker.m"
 STUBS = r'''
@@ -10,11 +10,15 @@ STUBS = r'''
 extern int gFailWrites;
 void log_user(const char *f, ...) { va_list a; va_start(a, f); vfprintf(stderr, f, a); va_end(a); }
 bool terminus_sbx_escape(NSString **e) { return true; }
+bool terminus_sbx_is_escaped(void) { return !getenv("NOROOT"); }
 int vnode_apfs_chmod(const char *p, mode_t m) { return chmod(p, m & 07777); }
 int vnode_apfs_chown(const char *p, uid_t u, gid_t g) { return -1; }
 '''
 MAIN = r'''
 int main(int c, char **v) { @autoreleasepool {
+    if (c == 3 && !strcmp(v[1], "client")) { printf("%d", cy_update_notice_is_update_client(@(v[2]))); return 0; }
+    if (c == 5 && !strcmp(v[1], "set")) { printf("%d", cy_preference_file_set(@(v[2]), @(v[3]), v[4][0] == '-' ? nil : @(atof(v[4])))); return 0; }
+    if (c == 4 && !strcmp(v[1], "change")) { printf("%d", cy_preference_file_change(@(v[2]), @{ @(v[3]): @YES, @"Gone": NSNull.null })); return 0; }
     if (c == 3) { NSString *e = nil;
         printf("%d ", cy_update_notices_set_hidden(v[2][0] == 'h', &e)); printf("%d", cy_update_notices_hidden()); return 0; }
     for (int i = 1; i < c; i++) { NSString *e = nil; printf("%d", cy_update_block_set(atoi(v[i]), &e)); }
@@ -48,6 +52,22 @@ with tempfile.TemporaryDirectory() as t:
         managed.parent.chmod(mode)
     URL, AUD = "MobileAssetServerURL-com.apple.MobileAsset.SoftwareUpdate", "MobileAssetAssetAudience"
     try:
+        one = managed.parent / "b.plist"                          # one value in any preference file
+        reset()
+        assert run("set", one, "K", 45) == "1"; assert load(one) == {"K": 45}
+        assert run("set", one, "K", 60) == "1"; assert run("set", one, "K", "-") == "1"; assert not one.exists()
+        one.write_bytes(plistlib.dumps({"K": 5, "Other": 1}))
+        assert run("set", one, "K", "-") == "1"; assert load(one) == {"K": 5, "Other": 1}   # not Cyanide's: kept
+        assert run("set", one, "K", 45) == "1"; assert load(one) == {"K": 45, "Other": 1}
+        assert run("set", one, "K", "-") == "1"; assert load(one) == {"K": 5, "Other": 1}
+        one.write_bytes(plistlib.dumps({"Gone": 1, "Other": 1}))    # several values at once, no backup kept
+        assert run("change", one, "K") == "1"; assert load(one) == {"K": True, "Other": 1}
+        one.unlink(); assert run("change", one, "K") == "1"; assert load(one) == {"K": True}
+        one.write_text("broken"); assert run("change", one, "K") == "0"; assert one.read_text() == "broken"
+        one.unlink(); managed.parent.chmod(0o555); os.environ["NOROOT"] = "1"   # no root: never opens a closed folder
+        assert run("change", one, "K") == "0"; assert managed.parent.stat().st_mode & 0o777 == 0o555
+        del os.environ["NOROOT"]; assert run("change", one, "K") == "1"; assert managed.parent.stat().st_mode & 0o777 == 0o555
+        managed.parent.chmod(0o755)
         reset()                                                   # no files: created, then removed again
         assert run(1) == "1 1 1 pending=0"; assert AUD not in load(user)
         assert run(2) == "1 2 2 pending=0"; assert load(managed)[AUD] == "null"
@@ -81,6 +101,13 @@ with tempfile.TemporaryDirectory() as t:
         assert notices("a") == "1 0" and load(service) == {"SULastDownload": "x"}
         service.write_bytes(plistlib.dumps({"SUDisableFollowUps": True}))   # set by someone else: kept
         notices("a"); assert load(service) == {"SUDisableFollowUps": True}
+        # Only Software Update's follow-ups are cleared, never another service's.
+        def client(what): return subprocess.run([t / "ubtest", "client", what], capture_output=True, text=True, check=True).stdout
+        assert client("com.apple.SoftwareUpdateServices.followup.updateAvailable") == "1"
+        assert client("com.apple.softwareupdateservicesui.followup.postupdate") == "1"
+        assert client("com.apple.softwareupdated.followup") == "1"
+        assert client("com.apple.followup.group.account") == "0"
+        assert client("com.apple.iCloud.FollowUp") == "0"
     finally:
         managed.parent.chmod(0o755)
         subprocess.run(["defaults", "delete", "ubtest"], capture_output=True)

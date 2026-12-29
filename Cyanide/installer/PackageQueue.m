@@ -341,6 +341,26 @@ static BOOL PackageShouldAutoQueueForApply(Package *package)
     return started;
 }
 
+- (BOOL)commitOnlyPackage:(Package *)package
+{
+    if (package.kind != PackageInstallKindToggle || package.enabledKey.length == 0) return NO;
+    if (self.isCommitting || settings_run_in_flight()) return NO;
+    BOOL turnOff = [self intentForPackage:package] == PackageQueueIntentUninstall;
+    if (!turnOff && package.isInstallDisabled) return NO;
+
+    self.isCommitting = YES;
+    self.awaitingRunCompletion = NO;
+    BOOL applied = [package applyCommittedState:!turnOff];
+    Package *match = [self packageInArray:self.installs matching:package];
+    if (match) [self.installs removeObject:match];
+    match = [self packageInArray:self.uninstalls matching:package];
+    if (match) [self.uninstalls removeObject:match];
+    self.runOnlyKeys = [NSSet setWithObject:package.enabledKey];
+    [self notifyChange];
+    [self finishCommitRunningActions:YES allApplied:applied];
+    return YES;
+}
+
 - (void)applyPackageNow:(Package *)package
 {
     if (package.kind != PackageInstallKindToggle || package.enabledKey.length == 0) return;

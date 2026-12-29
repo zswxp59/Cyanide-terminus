@@ -44,6 +44,9 @@ typedef NS_ENUM(NSInteger, SettingsSection) {
     SectionAutomationBanners,
     SectionCallRecordingSound,
     SectionHideHomeBar,
+    SectionParallax,
+    SectionAirDrop,
+    SectionLiquidGlass,
     SectionCount,
 };
 
@@ -79,6 +82,9 @@ BOOL settings_root_browser_available(void);
 // each may take a moment (it may warm a launchd session first).
 // *incompleteOut: the listing was cut short (entry cap or a readdir error);
 // the entries returned are a prefix, not the whole folder.
+// Opens root reading for the File Browser. Asks for a run only when this boot
+// has neither saved root access nor a kernel session. completion on main.
+void settings_ensure_root_browser_async(UIViewController *presenter, void (^completion)(BOOL ready));
 NSArray<NSDictionary *> *settings_root_list_directory(NSString *path, BOOL *incompleteOut, NSString **errorOut);
 NSData *settings_root_read_file(NSString *path, NSUInteger maxBytes, BOOL *truncatedOut, NSString **errorOut);
 // removexattr as root (through launchd); a missing attribute counts as removed.
@@ -111,6 +117,8 @@ extern NSString * const kSettingsPowercuffLevel;
 extern NSString * const kSettingsDSDisableAppLibrary;
 extern NSString * const kSettingsDSDisableIconFlyIn;
 extern NSString * const kSettingsDSHideNewAppDots;
+extern NSString * const kSettingsDSHideDockBackground;
+extern NSString * const kSettingsDSHidePageDots;
 extern NSString * const kSettingsDSZeroWakeAnimation;
 extern NSString * const kSettingsDSZeroBacklightFade;
 extern NSString * const kSettingsDSDoubleTapToLock;
@@ -210,6 +218,9 @@ extern NSString * const kSettingsRunNeedsRestartMessage;
 // Completion message when KASLR found no unambiguous slide. The progress UI
 // shows the same Restart action, with the specific failure in the status text.
 extern NSString * const kSettingsRunKASLRFailedMessage;
+
+// Completion message when this process used its one SpringBoard session.
+extern NSString * const kSettingsRunNeedsReopenMessage;
 
 // Re-runs the chain in the same mode (full Apply vs pending-only) as the last
 // invocation. Used by the progress UI's Run Again button after a KRW failure.

@@ -12,6 +12,7 @@
 #import <unistd.h>
 #import "../LogTextView.h"
 #import "sb_walk.h"
+#import "preference_switches.h"
 #import <errno.h>
 #import <signal.h>
 #import <stdlib.h>
@@ -45,7 +46,7 @@ static bool ds_use_applib_a13_fastpath(void)
 // Numbers are hex strings: signed IMPs don't fit a plist integer.
 static NSString *const kDSJournalKey = @"CyanideDarkSwordUndo";
 static NSString *const kDSTweakNames[DSTweakCount] = {
-    @"applib", @"flyin", @"dots", @"wake", @"backlight", @"doubletap", @"drag",
+    @"applib", @"flyin", @"dots", @"wake", @"backlight", @"doubletap", @"drag", @"dockbg", @"pagedots",
 };
 static int g_ds_journal_tweak = -1;
 
@@ -953,6 +954,205 @@ static int ds_dots_refresh_icons(void)
         }
     }
     return refreshed;
+}
+
+// 0 when there is no such dock (iPad, or the iPad Dock tweak).
+static uint64_t ds_root_folder_view(void)
+{
+    uint64_t ctrl = r_msg2_main(r_class("SBIconController"), "sharedInstance", 0, 0, 0, 0);
+    uint64_t mgr = r_is_objc_ptr(ctrl) ? r_msg2_main(ctrl, "iconManager", 0, 0, 0, 0) : 0;
+    uint64_t root = r_is_objc_ptr(mgr) ? r_msg2_main(mgr, "rootFolderController", 0, 0, 0, 0) : 0;
+    uint64_t rootView = r_is_objc_ptr(root) ? r_msg2_main(root, "rootFolderView", 0, 0, 0, 0) : 0;
+    return r_is_objc_ptr(rootView) ? rootView : 0;
+}
+
+static uint64_t ds_dock_view(void)
+{
+    uint64_t rootView = ds_root_folder_view();
+    uint64_t dock = rootView && r_responds_main(rootView, "dockView")
+        ? r_msg2_main(rootView, "dockView", 0, 0, 0, 0) : 0;
+    return r_is_objc_ptr(dock) && r_responds_main(dock, "backgroundView") &&
+           r_responds_main(dock, "dockListView") ? dock : 0;
+}
+
+// Diagnostic: the views from the icons up to the window.
+static void ds_log_dock_parents(uint64_t icons, uint64_t glass)
+{
+    uint64_t view = icons;
+    for (int i = 0; i < 6 && r_is_objc_ptr(view); i++) {
+        char name[96];
+        ds_read_class_name(view, name, sizeof(name));
+        printf("[DST:DOCK] icons+%d %s 0x%llx%s\n", i, name, view, view == glass ? " (glass)" : "");
+        view = r_msg2_main(view, "superview", 0, 0, 0, 0);
+    }
+}
+
+static void ds_update_dock_view(uint64_t dock)
+{
+    // Corner radius, and the light/dark look the icons take from the view.
+    if (r_responds_main(dock, "_updateCornerRadii")) r_msg2_main(dock, "_updateCornerRadii", 0, 0, 0, 0);
+    if (r_responds_main(dock, "_updateBackgroundUserInterfaceStyle"))
+        r_msg2_main(dock, "_updateBackgroundUserInterfaceStyle", 0, 0, 0, 0);
+}
+
+// Clearing the glass from its view (_setBackground: with nil) ran without an
+// error but left it on screen. So do what -[SBDockView initWithDockListView:
+// forSnapshot:] does, minus the glass: a plain UIView in _glassView with the
+// icons in it. The dock lays that view out like the one it replaces.
+static bool ds_replace_dock_glass_view(uint64_t dock, uint64_t glass, uint64_t icons)
+{
+    uint64_t name = ds_ivar_name_ptr("_glassView");
+    uint64_t ivar = name ? r_dlsym_call(R_TIMEOUT, "class_getInstanceVariable",
+                                        ds_object_class(dock), name, 0, 0, 0, 0, 0, 0) : 0;
+    uint64_t held = ivar ? r_dlsym_call(R_TIMEOUT, "object_getIvar", dock, ivar, 0, 0, 0, 0, 0, 0) : 0;
+    if (!held || held != glass) {
+        printf("[DST:DOCK] _glassView 0x%llx, backgroundView 0x%llx\n", held, glass);
+        log_user("[DOCK] This iOS version draws the dock in a way Cyanide doesn't know. Nothing was changed.\n");
+        return false;
+    }
+    uint64_t plain = r_msg2_main(r_class("UIView"), "new", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(plain) || !r_last_main_ok()) return false;
+
+    // Before the icons: the glass view is the dock's only other subview.
+    r_msg2_main(dock, "addSubview:", plain, 0, 0, 0);
+    if (!r_last_main_ok()) return false;
+    // Retains the new view and gives up the old one, which its superview still
+    // holds until it is removed on the main thread below.
+    r_dlsym_call(R_TIMEOUT, "object_setIvarWithStrongDefault", dock, ivar, plain, 0, 0, 0, 0, 0);
+    if (r_msg2_main(dock, "backgroundView", 0, 0, 0, 0) != plain) {
+        r_msg2_main(plain, "removeFromSuperview", 0, 0, 0, 0);
+        printf("[DST:DOCK] could not swap the glass view\n");
+        return false;
+    }
+    r_msg2_main(plain, "addSubview:", icons, 0, 0, 0);
+    if (r_msg2_main(icons, "superview", 0, 0, 0, 0) != plain) {
+        // The icons are still in the glass view: keep that one.
+        r_dlsym_call(R_TIMEOUT, "object_setIvarWithStrongDefault", dock, ivar, glass, 0, 0, 0, 0, 0);
+        r_msg2_main(plain, "removeFromSuperview", 0, 0, 0, 0);
+        printf("[DST:DOCK] could not move the icons\n");
+        return false;
+    }
+    r_msg2_main(glass, "removeFromSuperview", 0, 0, 0, 0);
+    bool ok = r_last_main_ok();
+    r_msg2_main(dock, "setNeedsLayout", 0, 0, 0, 0);
+    r_msg2_main(dock, "layoutIfNeeded", 0, 0, 0, 0);
+    ok = ok && r_last_main_ok();
+    ds_update_dock_view(dock);
+    ds_log_dock_parents(icons, glass);
+    return ok;
+}
+
+static bool ds_set_dock_background_hidden(bool hidden)
+{
+    uint64_t dock = ds_dock_view();
+    uint64_t view = dock ? r_msg2_main(dock, "backgroundView", 0, 0, 0, 0) : 0;
+    uint64_t icons = dock ? r_msg2_main(dock, "dockListView", 0, 0, 0, 0) : 0;
+    if (!r_is_objc_ptr(view) || !r_is_objc_ptr(icons)) {
+        log_user("[DOCK] This Home Screen has no dock background to change.\n");
+        return false;
+    }
+
+    if (!r_responds_main(dock, "_applyGlass")) {
+        // Before the glass dock: a view of its own behind the icons.
+        r_msg2_main(view, "setHidden:", hidden ? 1 : 0, 0, 0, 0);
+        bool now = r_msg2_main(view, "isHidden", 0, 0, 0, 0) & 1;
+        bool ok = r_last_main_ok() && now == hidden;
+        printf("[DST:DOCK] separate background 0x%llx hidden=%d wanted=%d\n", view, now, hidden);
+        return ok;
+    }
+
+    // iOS 27: SBDockView adds the icons to the glass view, so hiding it hides
+    // them too. Go by the class, not by isDescendantOfView: that answered NO
+    // on a 17 Pro Max whose icons did disappear with the view.
+    if (!hidden) {
+        // The undo has put iOS's own methods back by now. This gives the view
+        // the dock has, the plain one below included, its glass.
+        r_msg2_main(dock, "_applyGlass", 0, 0, 0, 0);
+        bool ok = r_last_main_ok();
+        ds_update_dock_view(dock);
+        printf("[DST:DOCK] glass put back=%d\n", ok);
+        return ok;
+    }
+    ds_log_dock_parents(icons, view);
+    // iOS sets the glass again when light/dark changes: make that do nothing.
+    bool kept = ds_force_method_zero("UIView", "sbh_applyDockGlassWithUserInterfaceStyle:") &&
+                ds_force_method_zero("UIView", "sbh_applyDockGlassWithGrouping:userInterfaceStyle:");
+#if CYANIDE_LIQUID_GLASS_AVAILABLE
+    // _applyGlass too: with "Dock Without Glass" it paints that view grey.
+    kept = kept && ds_force_method_zero("SBDockView", "_applyGlass");
+#endif
+    bool ok = ds_replace_dock_glass_view(dock, view, icons);
+    printf("[DST:DOCK] glass view replaced=%d stays removed=%d\n", ok, kept);
+    return ok && kept;
+}
+
+bool darksword_tweak_hide_dock_background_in_session(void)
+{
+    darksword_journal_begin(DSTweakDockBackground);
+    // Before the change, so an interrupted one can still be undone.
+    ds_journal_record(@"x", 1, 0, 0, 0, 0, 0);
+    return ds_set_dock_background_hidden(true);
+}
+
+// An empty mask: nothing in the view is drawn, but it still gets touches.
+// Hiding the view, or alpha 0, also ends the fast swipe along the dots.
+static bool ds_set_view_masked(uint64_t view, bool masked)
+{
+    uint64_t layer = r_msg2_main(view, "layer", 0, 0, 0, 0);
+    uint64_t name = r_nsstr_retained("CyanideHidden");
+    if (!r_is_objc_ptr(layer) || !name) return false;
+    uint64_t mask = r_msg2_main(layer, "mask", 0, 0, 0, 0);
+    uint64_t maskName = r_is_objc_ptr(mask) ? r_msg2_main(mask, "name", 0, 0, 0, 0) : 0;
+    bool ours = r_is_objc_ptr(maskName) && (r_msg2_main(maskName, "isEqualToString:", name, 0, 0, 0) & 0xff);
+    bool ok = true;
+    if (mask && !ours) {
+        ok = !masked;                       // iOS's own mask: leave it alone
+    } else if (masked && !ours) {
+        uint64_t empty = r_msg2_main(r_class("CALayer"), "new", 0, 0, 0, 0);
+        ok = r_is_objc_ptr(empty);
+        if (ok) {
+            r_msg2_main(empty, "setName:", name, 0, 0, 0);
+            r_msg2_main(layer, "setMask:", empty, 0, 0, 0);
+            ok = r_msg2_main(layer, "mask", 0, 0, 0, 0) == empty;
+            r_msg2_main(empty, "release", 0, 0, 0, 0);
+        }
+    } else if (!masked && ours) {
+        r_msg2_main(layer, "setMask:", 0, 0, 0, 0);
+        ok = r_last_main_ok() && r_msg2_main(layer, "mask", 0, 0, 0, 0) == 0;
+    }
+    r_msg2_main(name, "release", 0, 0, 0, 0);
+    return ok && r_last_main_ok();
+}
+
+static bool ds_set_page_dots_hidden(bool hidden)
+{
+    uint64_t rootView = ds_root_folder_view();
+    uint64_t accessory = rootView && r_responds_main(rootView, "scrollAccessoryView")
+        ? r_msg2_main(rootView, "scrollAccessoryView", 0, 0, 0, 0) : 0;
+    // SpringBoard's own way to the dots inside the page control. Not -[
+    // SBRootFolderView setPageControlHidden:], which hides the Search button too.
+    uint64_t dots = r_is_objc_ptr(accessory) && r_responds_main(accessory, "_pageIndicatorsView")
+        ? r_msg2_main(accessory, "_pageIndicatorsView", 0, 0, 0, 0) : 0;
+    char name[96] = "";
+    if (r_is_objc_ptr(dots)) ds_read_class_name(dots, name, sizeof(name));
+    printf("[DST:PAGEDOTS] %s 0x%llx hidden=%d\n", name[0] ? name : "none", dots, hidden);
+    if (!strstr(name, "Indicator")) {
+        log_user("[PAGEDOTS] This iOS version draws the page dots in a way Cyanide doesn't know. Nothing was changed.\n");
+        return false;
+    }
+    bool ok = ds_set_view_masked(dots, hidden);
+    // An earlier test build hid the view itself.
+    r_msg2_main(dots, "setHidden:", 0, 0, 0, 0);
+    printf("[DST:PAGEDOTS] masked=%d ok=%d\n", hidden, ok);
+    return ok && r_last_main_ok();
+}
+
+bool darksword_tweak_hide_page_dots_in_session(void)
+{
+    darksword_journal_begin(DSTweakPageDots);
+    // Before the change, so an interrupted one can still be undone.
+    ds_journal_record(@"x", 1, 0, 0, 0, 0, 0);
+    return ds_set_page_dots_hidden(true);
 }
 
 bool darksword_tweak_hide_new_app_dots_in_session(void)
@@ -2015,6 +2215,11 @@ bool darksword_tweak_undo_in_session(DSTweak tweak)
 
     if (tweak == DSTweakDoubleTapLock) {
         ds_remove_double_tap_to_lock();
+    } else if (tweak == DSTweakDockBackground && entries.count) {
+        // Stays in the journal: the next apply, or a respring, clears it.
+        if (!ds_set_dock_background_hidden(false)) return false;
+    } else if (tweak == DSTweakPageDots && entries.count) {
+        if (!ds_set_page_dots_hidden(false)) return false;
     } else if (tweak == DSTweakAppLibrary && restored > 0) {
         uint64_t clsIC = r_class("SBIconController");
         uint64_t ctrl = r_is_objc_ptr(clsIC) ? r_msg2(clsIC, "sharedInstance", 0, 0, 0, 0) : 0;

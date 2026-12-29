@@ -115,6 +115,64 @@
 		<string>更新已被阻止。从下次重启开始生效。</string>
 		<key>Updates are not blocked.</key>
 		<string>更新未被阻止。</string>
+		<key>This isn't supported on the iPhone 11 family and iPhone SE (2nd generation) on iOS 27 yet. Nothing was changed.</key>
+		<string>iOS 27 上的 iPhone 11 系列和 iPhone SE（第 2 代）尚不支持此功能。未作任何更改。</string>
+		<key>The file could not be read.</key>
+		<string>无法读取文件。</string>
+		<key>Parallax</key>
+		<string>视差效果</string>
+		<key>AirDrop for Everyone</key>
+		<string>对所有人开放隔空投送</string>
+		<key>Liquid Glass</key>
+		<string>Liquid Glass</string>
+		<key>Turn Off Parallax</key>
+		<string>关闭视差效果</string>
+		<key>Restore Parallax</key>
+		<string>恢复视差效果</string>
+		<key>Remove the 10-Minute Limit</key>
+		<string>解除 10 分钟限制</string>
+		<key>Restore the 10-Minute Limit</key>
+		<string>恢复 10 分钟限制</string>
+		<key>Remove Dock Highlight</key>
+		<string>移除程序坞高光</string>
+		<key>Remove Folder Highlights</key>
+		<string>移除文件夹高光</string>
+		<key>Remove Widget Highlights</key>
+		<string>移除小组件高光</string>
+		<key>Remove Glass Shadows</key>
+		<string>移除玻璃阴影</string>
+		<key>Dock Without Glass</key>
+		<string>无玻璃程序坞</string>
+		<key>Lock Screen Without Glass</key>
+		<string>无玻璃锁定屏幕</string>
+		<key>Apply Glass Settings</key>
+		<string>应用玻璃设置</string>
+		<key>Restore All Glass</key>
+		<string>恢复所有玻璃效果</string>
+		<key>Parallax is turned off. Respring now to apply?</key>
+		<string>视差效果已关闭。现在注销以应用吗?</string>
+		<key>Parallax is back to normal. Respring now to apply?</key>
+		<string>视差效果已恢复正常。现在注销以应用吗?</string>
+		<key>Parallax is turned off.</key>
+		<string>视差效果已关闭。</string>
+		<key>Parallax is on.</key>
+		<string>视差效果已开启。</string>
+		<key>The 10-minute limit is removed. Now choose Everyone in the AirDrop settings.</key>
+		<string>10 分钟限制已解除。现在请在隔空投送设置中选择“所有人”。</string>
+		<key>The 10-minute limit is back. Check who can send to you in the AirDrop settings.</key>
+		<string>10 分钟限制已恢复。请在隔空投送设置中检查谁可以向你发送内容。</string>
+		<key>The 10-minute limit is removed.</key>
+		<string>10 分钟限制已解除。</string>
+		<key>The 10-minute limit is active.</key>
+		<string>10 分钟限制正在生效。</string>
+		<key>The glass settings are saved. Respring now to apply?</key>
+		<string>玻璃设置已保存。现在注销以应用吗?</string>
+		<key>The glass is back to normal. Respring now to apply?</key>
+		<string>玻璃效果已恢复正常。现在注销以应用吗?</string>
+		<key>The switches now show the saved settings.</key>
+		<string>开关现在显示已保存的设置。</string>
+		<key>Root Access needs kernel access. Pull down to start a run.</key>
+		<string>Root 访问需要内核访问权限。下拉即可开始运行。</string>
 		<key>System Cleanup</key>
 		<string>系统清理</string>
 		<key>The Location Services request was superseded before it finished.</key>
@@ -201,6 +259,8 @@
 		<string>立即应用安装器更改</string>
 		<key>Apply Lock Screen Duration</key>
 		<string>应用锁屏时长</string>
+		<key>Apply only this tweak now? The rest of the queue stays as it is.</key>
+		<string>现在只应用这项调整？队列中的其他项目保持不变。</string>
 		<key>Apply Now</key>
 		<string>立即应用</string>
 		<key>Apply Pairing Override</key>
@@ -797,6 +857,12 @@
 		<string>还原</string>
 		<key>Review Folders</key>
 		<string>查看文件夹</string>
+		<key>Close Cyanide?</key>
+		<string>关闭 Cyanide？</string>
+		<key>Close Cyanide</key>
+		<string>关闭 Cyanide</string>
+		<key>To apply more tweaks, close Cyanide and open it again. No restart is needed. Tweaks you turned on in this run stay queued; add anything else to the queue again.</key>
+		<string>要应用更多插件，请关闭 Cyanide 后重新打开。无需重启设备。本次运行中开启的插件会保留在队列中；其他项目请重新添加。</string>
 		<key>Run Again</key>
 		<string>再次运行</string>
 		<key>Run Exploit</key>

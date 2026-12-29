@@ -115,6 +115,64 @@
 		<string>Aktualizace jsou blokovány. Projeví se to od příštího restartu.</string>
 		<key>Updates are not blocked.</key>
 		<string>Aktualizace nejsou blokovány.</string>
+		<key>This isn't supported on the iPhone 11 family and iPhone SE (2nd generation) on iOS 27 yet. Nothing was changed.</key>
+		<string>Na řadě iPhone 11 a iPhone SE (2. generace) s iOS 27 to zatím není podporováno. Nic se nezměnilo.</string>
+		<key>The file could not be read.</key>
+		<string>Soubor se nepodařilo přečíst.</string>
+		<key>Parallax</key>
+		<string>Paralaxa</string>
+		<key>AirDrop for Everyone</key>
+		<string>AirDrop pro všechny</string>
+		<key>Liquid Glass</key>
+		<string>Liquid Glass</string>
+		<key>Turn Off Parallax</key>
+		<string>Vypnout paralaxu</string>
+		<key>Restore Parallax</key>
+		<string>Obnovit paralaxu</string>
+		<key>Remove the 10-Minute Limit</key>
+		<string>Odstranit limit 10 minut</string>
+		<key>Restore the 10-Minute Limit</key>
+		<string>Obnovit limit 10 minut</string>
+		<key>Remove Dock Highlight</key>
+		<string>Odstranit zvýraznění Docku</string>
+		<key>Remove Folder Highlights</key>
+		<string>Odstranit zvýraznění složek</string>
+		<key>Remove Widget Highlights</key>
+		<string>Odstranit zvýraznění widgetů</string>
+		<key>Remove Glass Shadows</key>
+		<string>Odstranit stíny skla</string>
+		<key>Dock Without Glass</key>
+		<string>Dock bez skla</string>
+		<key>Lock Screen Without Glass</key>
+		<string>Zamykací obrazovka bez skla</string>
+		<key>Apply Glass Settings</key>
+		<string>Použít nastavení skla</string>
+		<key>Restore All Glass</key>
+		<string>Obnovit všechno sklo</string>
+		<key>Parallax is turned off. Respring now to apply?</key>
+		<string>Paralaxa je vypnutá. Použít to teď pomocí respringu?</string>
+		<key>Parallax is back to normal. Respring now to apply?</key>
+		<string>Paralaxa je zpět v normálu. Použít to teď pomocí respringu?</string>
+		<key>Parallax is turned off.</key>
+		<string>Paralaxa je vypnutá.</string>
+		<key>Parallax is on.</key>
+		<string>Paralaxa je zapnutá.</string>
+		<key>The 10-minute limit is removed. Now choose Everyone in the AirDrop settings.</key>
+		<string>Limit 10 minut je odstraněn. V nastavení AirDrop teď vyberte Všichni.</string>
+		<key>The 10-minute limit is back. Check who can send to you in the AirDrop settings.</key>
+		<string>Limit 10 minut je zpět. V nastavení AirDrop zkontrolujte, kdo vám může posílat.</string>
+		<key>The 10-minute limit is removed.</key>
+		<string>Limit 10 minut je odstraněn.</string>
+		<key>The 10-minute limit is active.</key>
+		<string>Limit 10 minut je aktivní.</string>
+		<key>The glass settings are saved. Respring now to apply?</key>
+		<string>Nastavení skla je uloženo. Použít ho teď pomocí respringu?</string>
+		<key>The glass is back to normal. Respring now to apply?</key>
+		<string>Sklo je zpět v normálu. Použít ho teď pomocí respringu?</string>
+		<key>The switches now show the saved settings.</key>
+		<string>Přepínače teď zobrazují uložená nastavení.</string>
+		<key>Root Access needs kernel access. Pull down to start a run.</key>
+		<string>Přístup root potřebuje přístup k jádru. Stažením dolů spusťte běh.</string>
 		<key>System Cleanup</key>
 		<string>Čištění systému</string>
 		<key>The Location Services request was superseded before it finished.</key>
@@ -201,6 +259,8 @@
 		<string>Použít změny instalátoru ihned</string>
 		<key>Apply Lock Screen Duration</key>
 		<string>Použít dobu zobrazení zamykací obrazovky</string>
+		<key>Apply only this tweak now? The rest of the queue stays as it is.</key>
+		<string>Použít teď jen tento tweak? Zbytek fronty zůstane beze změny.</string>
 		<key>Apply Now</key>
 		<string>Použít nyní</string>
 		<key>Apply Pairing Override</key>
@@ -797,6 +857,12 @@
 		<string>Vrátit zpět</string>
 		<key>Review Folders</key>
 		<string>Zkontrolovat složky</string>
+		<key>Close Cyanide?</key>
+		<string>Zavřít Cyanide?</string>
+		<key>Close Cyanide</key>
+		<string>Zavřít Cyanide</string>
+		<key>To apply more tweaks, close Cyanide and open it again. No restart is needed. Tweaks you turned on in this run stay queued; add anything else to the queue again.</key>
+		<string>Chcete-li použít další tweaky, zavřete Cyanide a znovu ho otevřete. Restart není potřeba. Tweaky, které jste v tomto běhu zapnuli, zůstanou ve frontě; cokoli dalšího do ní přidejte znovu.</string>
 		<key>Run Again</key>
 		<string>Spustit znovu</string>
 		<key>Run Exploit</key>

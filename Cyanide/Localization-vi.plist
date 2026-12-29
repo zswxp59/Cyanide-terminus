@@ -115,6 +115,64 @@
 		<string>Cập nhật đã bị chặn. Có hiệu lực từ lần khởi động lại tiếp theo.</string>
 		<key>Updates are not blocked.</key>
 		<string>Cập nhật không bị chặn.</string>
+		<key>This isn't supported on the iPhone 11 family and iPhone SE (2nd generation) on iOS 27 yet. Nothing was changed.</key>
+		<string>Tính năng này chưa được hỗ trợ trên dòng iPhone 11 và iPhone SE (thế hệ 2) chạy iOS 27. Không có gì thay đổi.</string>
+		<key>The file could not be read.</key>
+		<string>Không thể đọc tệp.</string>
+		<key>Parallax</key>
+		<string>Thị sai</string>
+		<key>AirDrop for Everyone</key>
+		<string>AirDrop cho mọi người</string>
+		<key>Liquid Glass</key>
+		<string>Liquid Glass</string>
+		<key>Turn Off Parallax</key>
+		<string>Tắt thị sai</string>
+		<key>Restore Parallax</key>
+		<string>Khôi phục thị sai</string>
+		<key>Remove the 10-Minute Limit</key>
+		<string>Bỏ giới hạn 10 phút</string>
+		<key>Restore the 10-Minute Limit</key>
+		<string>Khôi phục giới hạn 10 phút</string>
+		<key>Remove Dock Highlight</key>
+		<string>Bỏ viền sáng của Dock</string>
+		<key>Remove Folder Highlights</key>
+		<string>Bỏ viền sáng của thư mục</string>
+		<key>Remove Widget Highlights</key>
+		<string>Bỏ viền sáng của tiện ích</string>
+		<key>Remove Glass Shadows</key>
+		<string>Bỏ bóng của kính</string>
+		<key>Dock Without Glass</key>
+		<string>Dock không có kính</string>
+		<key>Lock Screen Without Glass</key>
+		<string>Màn hình khóa không có kính</string>
+		<key>Apply Glass Settings</key>
+		<string>Áp dụng cài đặt kính</string>
+		<key>Restore All Glass</key>
+		<string>Khôi phục toàn bộ kính</string>
+		<key>Parallax is turned off. Respring now to apply?</key>
+		<string>Đã tắt thị sai. Respring ngay để áp dụng?</string>
+		<key>Parallax is back to normal. Respring now to apply?</key>
+		<string>Thị sai đã trở lại bình thường. Respring ngay để áp dụng?</string>
+		<key>Parallax is turned off.</key>
+		<string>Thị sai đang tắt.</string>
+		<key>Parallax is on.</key>
+		<string>Thị sai đang bật.</string>
+		<key>The 10-minute limit is removed. Now choose Everyone in the AirDrop settings.</key>
+		<string>Đã bỏ giới hạn 10 phút. Bây giờ hãy chọn Mọi người trong cài đặt AirDrop.</string>
+		<key>The 10-minute limit is back. Check who can send to you in the AirDrop settings.</key>
+		<string>Đã khôi phục giới hạn 10 phút. Hãy kiểm tra ai có thể gửi cho bạn trong cài đặt AirDrop.</string>
+		<key>The 10-minute limit is removed.</key>
+		<string>Giới hạn 10 phút đã được bỏ.</string>
+		<key>The 10-minute limit is active.</key>
+		<string>Giới hạn 10 phút đang hoạt động.</string>
+		<key>The glass settings are saved. Respring now to apply?</key>
+		<string>Đã lưu cài đặt kính. Respring ngay để áp dụng?</string>
+		<key>The glass is back to normal. Respring now to apply?</key>
+		<string>Kính đã trở lại bình thường. Respring ngay để áp dụng?</string>
+		<key>The switches now show the saved settings.</key>
+		<string>Các công tắc hiện hiển thị cài đặt đã lưu.</string>
+		<key>Root Access needs kernel access. Pull down to start a run.</key>
+		<string>Quyền root cần quyền truy cập kernel. Kéo xuống để bắt đầu.</string>
 		<key>System Cleanup</key>
 		<string>Dọn dẹp hệ thống</string>
 		<key>The Location Services request was superseded before it finished.</key>
@@ -201,6 +259,8 @@
 		<string>Áp dụng ngay thay đổi của trình cài đặt</string>
 		<key>Apply Lock Screen Duration</key>
 		<string>Áp dụng thời lượng màn hình khóa</string>
+		<key>Apply only this tweak now? The rest of the queue stays as it is.</key>
+		<string>Chỉ áp dụng tinh chỉnh này ngay bây giờ? Phần còn lại của hàng đợi được giữ nguyên.</string>
 		<key>Apply Now</key>
 		<string>Áp dụng ngay</string>
 		<key>Apply Pairing Override</key>
@@ -799,6 +859,12 @@
 		<string>Hoàn tác</string>
 		<key>Review Folders</key>
 		<string>Kiểm tra thư mục</string>
+		<key>Close Cyanide?</key>
+		<string>Đóng Cyanide?</string>
+		<key>Close Cyanide</key>
+		<string>Đóng Cyanide</string>
+		<key>To apply more tweaks, close Cyanide and open it again. No restart is needed. Tweaks you turned on in this run stay queued; add anything else to the queue again.</key>
+		<string>Để áp dụng thêm tweak, hãy đóng Cyanide rồi mở lại. Không cần khởi động lại. Các tweak bạn đã bật trong lần chạy này vẫn nằm trong hàng đợi; hãy thêm lại những mục khác.</string>
 		<key>Run Again</key>
 		<string>Chạy lại</string>
 		<key>Run Exploit</key>

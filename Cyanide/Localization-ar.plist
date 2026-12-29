@@ -115,6 +115,64 @@
 		<string>التحديثات محظورة. يسري ذلك بدءًا من إعادة التشغيل التالية.</string>
 		<key>Updates are not blocked.</key>
 		<string>التحديثات غير محظورة.</string>
+		<key>This isn't supported on the iPhone 11 family and iPhone SE (2nd generation) on iOS 27 yet. Nothing was changed.</key>
+		<string>هذا غير مدعوم بعد على عائلة iPhone 11 وiPhone SE (الجيل الثاني) مع iOS 27. لم يتغير أي شيء.</string>
+		<key>The file could not be read.</key>
+		<string>تعذرت قراءة الملف.</string>
+		<key>Parallax</key>
+		<string>تأثير المنظر</string>
+		<key>AirDrop for Everyone</key>
+		<string>AirDrop للجميع</string>
+		<key>Liquid Glass</key>
+		<string>Liquid Glass</string>
+		<key>Turn Off Parallax</key>
+		<string>إيقاف تأثير المنظر</string>
+		<key>Restore Parallax</key>
+		<string>استعادة تأثير المنظر</string>
+		<key>Remove the 10-Minute Limit</key>
+		<string>إزالة حد 10 دقائق</string>
+		<key>Restore the 10-Minute Limit</key>
+		<string>استعادة حد 10 دقائق</string>
+		<key>Remove Dock Highlight</key>
+		<string>إزالة لمعان Dock</string>
+		<key>Remove Folder Highlights</key>
+		<string>إزالة لمعان المجلدات</string>
+		<key>Remove Widget Highlights</key>
+		<string>إزالة لمعان الأدوات</string>
+		<key>Remove Glass Shadows</key>
+		<string>إزالة ظلال الزجاج</string>
+		<key>Dock Without Glass</key>
+		<string>‏Dock بدون زجاج</string>
+		<key>Lock Screen Without Glass</key>
+		<string>شاشة القفل بدون زجاج</string>
+		<key>Apply Glass Settings</key>
+		<string>تطبيق إعدادات الزجاج</string>
+		<key>Restore All Glass</key>
+		<string>استعادة كل الزجاج</string>
+		<key>Parallax is turned off. Respring now to apply?</key>
+		<string>تم إيقاف تأثير المنظر. هل تريد إجراء Respring الآن للتطبيق؟</string>
+		<key>Parallax is back to normal. Respring now to apply?</key>
+		<string>عاد تأثير المنظر إلى طبيعته. هل تريد إجراء Respring الآن للتطبيق؟</string>
+		<key>Parallax is turned off.</key>
+		<string>تأثير المنظر متوقف.</string>
+		<key>Parallax is on.</key>
+		<string>تأثير المنظر مفعّل.</string>
+		<key>The 10-minute limit is removed. Now choose Everyone in the AirDrop settings.</key>
+		<string>تمت إزالة حد 10 دقائق. اختر الآن «الجميع» في إعدادات AirDrop.</string>
+		<key>The 10-minute limit is back. Check who can send to you in the AirDrop settings.</key>
+		<string>تمت استعادة حد 10 دقائق. تحقق في إعدادات AirDrop ممن يمكنه الإرسال إليك.</string>
+		<key>The 10-minute limit is removed.</key>
+		<string>حد 10 دقائق مُزال.</string>
+		<key>The 10-minute limit is active.</key>
+		<string>حد 10 دقائق مفعّل.</string>
+		<key>The glass settings are saved. Respring now to apply?</key>
+		<string>تم حفظ إعدادات الزجاج. هل تريد إجراء Respring الآن للتطبيق؟</string>
+		<key>The glass is back to normal. Respring now to apply?</key>
+		<string>عاد الزجاج إلى طبيعته. هل تريد إجراء Respring الآن للتطبيق؟</string>
+		<key>The switches now show the saved settings.</key>
+		<string>تعرض المفاتيح الآن الإعدادات المحفوظة.</string>
+		<key>Root Access needs kernel access. Pull down to start a run.</key>
+		<string>يتطلب وصول root الوصول إلى النواة. اسحب للأسفل للبدء.</string>
 		<key>System Cleanup</key>
 		<string>تنظيف النظام</string>
 		<key>The Location Services request was superseded before it finished.</key>
@@ -201,6 +259,8 @@
 		<string>تطبيق تغييرات المثبّت فورًا</string>
 		<key>Apply Lock Screen Duration</key>
 		<string>تطبيق مدة عرض شاشة القفل</string>
+		<key>Apply only this tweak now? The rest of the queue stays as it is.</key>
+		<string>هل تريد تطبيق هذا التعديل فقط الآن؟ ستبقى بقية قائمة الانتظار كما هي.</string>
 		<key>Apply Now</key>
 		<string>تطبيق الآن</string>
 		<key>Apply Pairing Override</key>
@@ -799,6 +859,12 @@
 		<string>تراجع</string>
 		<key>Review Folders</key>
 		<string>مراجعة المجلدات</string>
+		<key>Close Cyanide?</key>
+		<string>إغلاق Cyanide؟</string>
+		<key>Close Cyanide</key>
+		<string>إغلاق Cyanide</string>
+		<key>To apply more tweaks, close Cyanide and open it again. No restart is needed. Tweaks you turned on in this run stay queued; add anything else to the queue again.</key>
+		<string>لتطبيق المزيد من التعديلات، أغلق Cyanide ثم افتحه مجددًا. لا حاجة إلى إعادة التشغيل. تبقى التعديلات التي فعّلتها في هذا التشغيل في قائمة الانتظار؛ أضف أي شيء آخر إليها مجددًا.</string>
 		<key>Run Again</key>
 		<string>تشغيل مجددًا</string>
 		<key>Run Exploit</key>

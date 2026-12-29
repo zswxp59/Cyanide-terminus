@@ -115,6 +115,64 @@
 		<string>Las actualizaciones están bloqueadas. Se aplica a partir del próximo reinicio.</string>
 		<key>Updates are not blocked.</key>
 		<string>Las actualizaciones no están bloqueadas.</string>
+		<key>This isn't supported on the iPhone 11 family and iPhone SE (2nd generation) on iOS 27 yet. Nothing was changed.</key>
+		<string>Esto aún no es compatible con la familia iPhone 11 ni con el iPhone SE (2.ª generación) en iOS 27. No se ha cambiado nada.</string>
+		<key>The file could not be read.</key>
+		<string>No se pudo leer el archivo.</string>
+		<key>Parallax</key>
+		<string>Paralaje</string>
+		<key>AirDrop for Everyone</key>
+		<string>AirDrop para todos</string>
+		<key>Liquid Glass</key>
+		<string>Liquid Glass</string>
+		<key>Turn Off Parallax</key>
+		<string>Desactivar el paralaje</string>
+		<key>Restore Parallax</key>
+		<string>Restaurar el paralaje</string>
+		<key>Remove the 10-Minute Limit</key>
+		<string>Quitar el límite de 10 minutos</string>
+		<key>Restore the 10-Minute Limit</key>
+		<string>Restaurar el límite de 10 minutos</string>
+		<key>Remove Dock Highlight</key>
+		<string>Quitar el brillo del Dock</string>
+		<key>Remove Folder Highlights</key>
+		<string>Quitar el brillo de las carpetas</string>
+		<key>Remove Widget Highlights</key>
+		<string>Quitar el brillo de los widgets</string>
+		<key>Remove Glass Shadows</key>
+		<string>Quitar las sombras del cristal</string>
+		<key>Dock Without Glass</key>
+		<string>Dock sin cristal</string>
+		<key>Lock Screen Without Glass</key>
+		<string>Pantalla bloqueada sin cristal</string>
+		<key>Apply Glass Settings</key>
+		<string>Aplicar ajustes del cristal</string>
+		<key>Restore All Glass</key>
+		<string>Restaurar todo el cristal</string>
+		<key>Parallax is turned off. Respring now to apply?</key>
+		<string>El paralaje está desactivado. ¿Hacer respring ahora para aplicarlo?</string>
+		<key>Parallax is back to normal. Respring now to apply?</key>
+		<string>El paralaje vuelve a ser normal. ¿Hacer respring ahora para aplicarlo?</string>
+		<key>Parallax is turned off.</key>
+		<string>El paralaje está desactivado.</string>
+		<key>Parallax is on.</key>
+		<string>El paralaje está activado.</string>
+		<key>The 10-minute limit is removed. Now choose Everyone in the AirDrop settings.</key>
+		<string>Se ha quitado el límite de 10 minutos. Ahora elige Todos en los ajustes de AirDrop.</string>
+		<key>The 10-minute limit is back. Check who can send to you in the AirDrop settings.</key>
+		<string>El límite de 10 minutos vuelve a estar activo. Comprueba quién puede enviarte archivos en los ajustes de AirDrop.</string>
+		<key>The 10-minute limit is removed.</key>
+		<string>Se ha quitado el límite de 10 minutos.</string>
+		<key>The 10-minute limit is active.</key>
+		<string>El límite de 10 minutos está activo.</string>
+		<key>The glass settings are saved. Respring now to apply?</key>
+		<string>Los ajustes del cristal se han guardado. ¿Hacer respring ahora para aplicarlos?</string>
+		<key>The glass is back to normal. Respring now to apply?</key>
+		<string>El cristal vuelve a ser normal. ¿Hacer respring ahora para aplicarlo?</string>
+		<key>The switches now show the saved settings.</key>
+		<string>Los interruptores muestran ahora los ajustes guardados.</string>
+		<key>Root Access needs kernel access. Pull down to start a run.</key>
+		<string>El acceso root necesita acceso al kernel. Desliza hacia abajo para iniciar.</string>
 		<key>System Cleanup</key>
 		<string>Limpieza del sistema</string>
 		<key>The Location Services request was superseded before it finished.</key>
@@ -201,6 +259,8 @@
 		<string>Aplicar de inmediato los cambios del instalador</string>
 		<key>Apply Lock Screen Duration</key>
 		<string>Aplicar duración de la pantalla de bloqueo</string>
+		<key>Apply only this tweak now? The rest of the queue stays as it is.</key>
+		<string>¿Aplicar solo este tweak ahora? El resto de la cola se queda como está.</string>
 		<key>Apply Now</key>
 		<string>Aplicar ahora</string>
 		<key>Apply Pairing Override</key>
@@ -799,6 +859,12 @@
 		<string>Revertir</string>
 		<key>Review Folders</key>
 		<string>Revisar carpetas</string>
+		<key>Close Cyanide?</key>
+		<string>¿Cerrar Cyanide?</string>
+		<key>Close Cyanide</key>
+		<string>Cerrar Cyanide</string>
+		<key>To apply more tweaks, close Cyanide and open it again. No restart is needed. Tweaks you turned on in this run stay queued; add anything else to the queue again.</key>
+		<string>Para aplicar más tweaks, cierra Cyanide y vuelve a abrirlo. No hace falta reiniciar. Los tweaks que activaste en esta ejecución siguen en la cola; vuelve a añadir todo lo demás.</string>
 		<key>Run Again</key>
 		<string>Ejecutar de nuevo</string>
 		<key>Run Exploit</key>

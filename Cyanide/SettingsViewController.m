@@ -51,6 +51,8 @@
 #import "tweaks/snowboardlite.h"
 #import "tweaks/passcode_theme.h"
 #import "utils/file_access.h"
+#import "tweaks/lock_duration.h"
+#import "tweaks/preference_switches.h"
 #import "utils/battery_log.h"
 #import "tweaks/livewp.h"
 #import "tweaks/gravitylite.h"
@@ -102,6 +104,7 @@ extern kern_return_t mach_vm_deallocate(task_t task, mach_vm_address_t addr, mac
 #import "LanguageViewController.h"
 #import "UpdateChecker.h"
 #import "tweaks/update_blocker.h"
+#import "tweaks/update_notice_remote.h"
 #import "SBLArchiveExtractor.h"
 #import "NiceBarSettingsSupport.h"
 #import <WebKit/WebKit.h>
@@ -484,6 +487,8 @@ static NSString * const kSettingsPowercuffNominalNoticeShown = @"cyanide.powercu
 NSString * const kSettingsDSDisableAppLibrary = @"DSDisableAppLibrary";
 NSString * const kSettingsDSDisableIconFlyIn  = @"DSDisableIconFlyIn";
 NSString * const kSettingsDSHideNewAppDots    = @"DSHideNewAppDots";
+NSString * const kSettingsDSHideDockBackground = @"DSHideDockBackground";
+NSString * const kSettingsDSHidePageDots = @"DSHidePageDots";
 NSString * const kSettingsDSZeroWakeAnimation = @"DSZeroWakeAnimation";
 NSString * const kSettingsDSZeroBacklightFade = @"DSZeroBacklightFade";
 NSString * const kSettingsDSDoubleTapToLock   = @"DSDoubleTapToLock";
@@ -630,12 +635,25 @@ static NSString * const kSettingsFastLockXLiteRetryInterval = @"FastLockXLiteRet
 // so the two can never drift apart.
 NSString * const kSettingsRunKRWFailedMessage =
     @"Failed: kernel primitives were not acquired. Please try running chain again.";
+static NSString * const kSettingsSpringBoardUnsupportedMessage =
+    @"This isn't supported on the iPhone 11 family and iPhone SE (2nd generation) on iOS 27 yet. Nothing was changed.";
+// Duo's general SpringBoard session is not supported on A13. Beta 5 has its own
+// 39-bit Legacy session for supported A13 builds, so only block when neither
+// path is available.
+static BOOL settings_springboard_session_blocked(void)
+{
+    if (!file_access_applies()) return NO;
+    if (terminus_backend_springboard_session_supported()) return NO;
+    return !TerminusA13LegacyDevice();
+}
 NSString * const kSettingsRunNeedsRestartMessage =
     @"Restart your device, then run again.";
 // KASLR's freed-page scan found no usable kernel stack frames. Retrying in the
 // same boot repeats the failure; the next attempt needs a fresh boot.
 NSString * const kSettingsRunKASLRFailedMessage =
     @"KASLR recovery failed. Restart your device, then run Terminus again.";
+NSString * const kSettingsRunNeedsReopenMessage =
+    @"Close Cyanide and open it again, then run again.";
 
 // Auto-retry: when On, a chain run that fails to acquire KRW re-enters itself
 // instead of reporting failure, up to the attempt cap. Each attempt is an
@@ -1302,7 +1320,6 @@ static const NSInteger kSBCDefaultFirstPageIcons = 20;
 static const NSInteger kSBCDefaultOtherPageIcons = 25;
 static const BOOL kSBCDefaultAutoDockApp = YES;
 static NSString * const kSBCDefaultDockAppBundleID = @"com.fouadraheb.watusi";
-static NSString * const kSBCLegacyDockAppBundleID = @"net.whatsapp.WhatsApp";
 // Conservative seed values for the NanoRegistry editor. These represent the
 // current "newer watch" baseline without changing the legacy-watch gates.
 static const NSInteger kNanoDefaultMaxPairing       = 25;
@@ -1487,6 +1504,8 @@ static NSSet<NSString *> *settings_springboard_oneshot_keys(void)
             kSettingsDSDisableAppLibrary,
             kSettingsDSDisableIconFlyIn,
             kSettingsDSHideNewAppDots,
+            kSettingsDSHideDockBackground,
+            kSettingsDSHidePageDots,
             kSettingsDSZeroWakeAnimation,
             kSettingsDSZeroBacklightFade,
             kSettingsDSDoubleTapToLock,
@@ -1776,6 +1795,8 @@ static NSArray<NSString *> *settings_rc_backed_tweak_keys(void)
             kSettingsDSDisableAppLibrary,
             kSettingsDSDisableIconFlyIn,
             kSettingsDSHideNewAppDots,
+            kSettingsDSHideDockBackground,
+            kSettingsDSHidePageDots,
             kSettingsDSZeroWakeAnimation,
             kSettingsDSZeroBacklightFade,
             kSettingsDSDoubleTapToLock,
@@ -3454,6 +3475,10 @@ static BOOL settings_ensure_springboard_remote_call_locked(void)
         printf("[SETTINGS] reusing SpringBoard RemoteCall session\n");
         return YES;
     }
+    if (settings_springboard_session_blocked()) {
+        log_user("[SESSION] %s\n", kSettingsSpringBoardUnsupportedMessage.UTF8String);
+        return NO;
+    }
 
     // Round 35: a FRESH hijack must wait out the activation settle window. Arming
     // (set_exception_ports → AMFI global entitlement lock) while runningboardd /
@@ -3646,6 +3671,12 @@ static void pm_teardown_fastkill_session_for_terminate(const char *reason);
 
 static BOOL settings_prepare_for_restart_sync(BOOL reboot)
 {
+    // iOS 27: closing the SpringBoard session takes 5 to 8 s. A restart asked
+    // for through it comes before that, ends Cyanide with the kernel's socket
+    // queue still changed, and the kernel panics (sbflush). So clean up first
+    // and respring with the overlay; a reboot gets a longer delay.
+    const BOOL terminus = terminus_backend_target_supported();
+    const double rebootDelay = terminus ? 15.0 : kRebootDelay;
     const char *tag = reboot ? "[REBOOT]" : "[RESPRING]";
     uint64_t respringGeneration = reboot ? 0 : settings_arm_respring_generation();
     log_user("%s Stopping live sessions before %s.\n", tag, reboot ? "reboot" : "respring");
@@ -3661,7 +3692,8 @@ static BOOL settings_prepare_for_restart_sync(BOOL reboot)
     // A direct relaunch needs a SpringBoard session; open one if kernel
     // access is live or parked (never a full exploit run for this).
     if (!g_springboard_rc_ready) settings_restart_step(0.2f, @"Getting kernel ready", 0.5);
-    BOOL kernelReady = g_springboard_rc_ready || settings_ensure_kexploit_for_read();
+    BOOL kernelReady = g_springboard_rc_ready ||
+        ((reboot || !terminus) && settings_ensure_kexploit_for_read());
     if (kernelReady && !g_springboard_rc_ready) {
         // The activation settle window before SpringBoard can be opened is
         // the longest wait: fill the bar over it, as Location Services does.
@@ -3689,7 +3721,7 @@ static BOOL settings_prepare_for_restart_sync(BOOL reboot)
                 // time is no reason to refuse; it is logged.
                 if (!loopsStopped)
                     log_user("[REBOOT] A live tweak loop didn't stop in time; rebooting anyway.\n");
-                ASRemovalResult sched = reboot_schedule_in_session(kRebootDelay);
+                ASRemovalResult sched = reboot_schedule_in_session(rebootDelay);
                 if (sched != ASRemovalNotScheduled) {
                     rebootScheduled = YES;
                     scheduledNs = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW);
@@ -3698,7 +3730,7 @@ static BOOL settings_prepare_for_restart_sync(BOOL reboot)
                 }
             } else if (!loopsStopped) {
                 log_user("[RESPRING] A live tweak loop didn't stop in time; using the fallback respring.\n");
-            } else {
+            } else if (!terminus) {
                 ASRemovalResult sched = respring_schedule_in_session(kRespringDelay);
                 if (sched != ASRemovalNotScheduled) {
                     g_respring_scheduled = 1;
@@ -3723,7 +3755,7 @@ static BOOL settings_prepare_for_restart_sync(BOOL reboot)
     // from, so deinit must not strand a hijacked thread.
     pm_teardown_fastkill_session_for_terminate("pre-respring cleanup");
 
-    if (g_kexploit_done) {
+    if (g_kexploit_done || terminus_backend_is_active()) {
         bool parked = kexploit_terminal_cleanup();
         printf("[SETTINGS] pre-respring terminal KRW cleanup parked=%d\n", parked);
         g_kexploit_done = NO;
@@ -3737,7 +3769,7 @@ static BOOL settings_prepare_for_restart_sync(BOOL reboot)
         if (rebootScheduled) {
             double elapsed = (double)(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) - scheduledNs) / 1e9;
             log_user("[REBOOT] Cleanup complete after %.2fs; the device reboots %.1fs after the request.\n",
-                     elapsed, kRebootDelay);
+                     elapsed, rebootDelay);
         } else {
             log_user("[REBOOT] Could not ask the system to reboot: %s\n",
                      kernelReady ? "SpringBoard did not accept the request."
@@ -4012,6 +4044,9 @@ void settings_best_effort_termination_cleanup(const char *reason)
     BOOL locked = settings_acquire_actions_lock_wait("termination cleanup", 1500000);
     if (!locked) {
         log_user("[CLEANUP] Last-chance cleanup skipped because another operation is still active.\n");
+        // Still put the socket queue back: ending without that panics the
+        // kernel, which is worse than an operation that fails half-way.
+        if (terminus_backend_is_active()) (void)kexploit_terminal_cleanup();
         return;
     }
 
@@ -4902,6 +4937,8 @@ static BOOL settings_dark_tweaks_should_run(NSUserDefaults *d, BOOL pendingOnly)
         kSettingsDSDisableAppLibrary,
         kSettingsDSDisableIconFlyIn,
         kSettingsDSHideNewAppDots,
+        kSettingsDSHideDockBackground,
+        kSettingsDSHidePageDots,
         kSettingsDSZeroWakeAnimation,
         kSettingsDSZeroBacklightFade,
         kSettingsDSDoubleTapToLock,
@@ -4918,6 +4955,8 @@ typedef struct {
     bool disableAppLibrary;
     bool disableIconFlyIn;
     bool hideNewAppDots;
+    bool hideDockBackground;
+    bool hidePageDots;
     bool zeroWakeAnimation;
     bool zeroBacklightFade;
     bool doubleTapToLock;
@@ -4934,6 +4973,8 @@ static void settings_mark_dark_tweak_results(NSUserDefaults *d, SettingsDarkTwea
     mark(kSettingsDSDisableAppLibrary, result.disableAppLibrary);
     mark(kSettingsDSDisableIconFlyIn, result.disableIconFlyIn);
     mark(kSettingsDSHideNewAppDots, result.hideNewAppDots);
+    mark(kSettingsDSHideDockBackground, result.hideDockBackground);
+    mark(kSettingsDSHidePageDots, result.hidePageDots);
     mark(kSettingsDSZeroWakeAnimation, result.zeroWakeAnimation);
     mark(kSettingsDSZeroBacklightFade, result.zeroBacklightFade);
     mark(kSettingsDSDoubleTapToLock, result.doubleTapToLock);
@@ -4946,6 +4987,8 @@ static bool settings_dark_tweaks_result_all_ok(SettingsDarkTweaksResult result)
            result.disableAppLibrary &&
            result.disableIconFlyIn &&
            result.hideNewAppDots &&
+           result.hideDockBackground &&
+           result.hidePageDots &&
            result.zeroWakeAnimation &&
            result.zeroBacklightFade &&
            result.doubleTapToLock &&
@@ -4959,6 +5002,8 @@ static NSDictionary<NSString *, NSNumber *> *settings_dark_tweak_ids(void)
         kSettingsDSDisableAppLibrary:      @(DSTweakAppLibrary),
         kSettingsDSDisableIconFlyIn:       @(DSTweakIconFlyIn),
         kSettingsDSHideNewAppDots:         @(DSTweakNewAppDots),
+        kSettingsDSHideDockBackground:     @(DSTweakDockBackground),
+        kSettingsDSHidePageDots:     @(DSTweakPageDots),
         kSettingsDSZeroWakeAnimation:      @(DSTweakWakeAnimation),
         kSettingsDSZeroBacklightFade:      @(DSTweakBacklightFade),
         kSettingsDSDoubleTapToLock:        @(DSTweakDoubleTapLock),
@@ -4984,6 +5029,8 @@ static const char *settings_dark_tweak_title(NSString *key)
         kSettingsDSDisableAppLibrary: @"Disable App Library",
         kSettingsDSDisableIconFlyIn: @"Disable Icon Fly-In",
         kSettingsDSHideNewAppDots: @"Hide New App Dots",
+        kSettingsDSHideDockBackground: @"Hide Dock Background",
+        kSettingsDSHidePageDots: @"Hide Page Dots",
         kSettingsDSZeroWakeAnimation: @"Zero Wake Animation",
         kSettingsDSZeroBacklightFade: @"Zero Backlight Fade",
         kSettingsDSDoubleTapToLock: @"Double Tap to Lock",
@@ -5023,6 +5070,8 @@ static SettingsDarkTweaksResult settings_apply_dark_tweaks_from_defaults_locked(
     BOOL disableAppLibrary = on(kSettingsDSDisableAppLibrary);
     BOOL disableIconFlyIn = on(kSettingsDSDisableIconFlyIn);
     BOOL hideNewAppDots = on(kSettingsDSHideNewAppDots);
+    BOOL hideDockBackground = on(kSettingsDSHideDockBackground);
+    BOOL hidePageDots = on(kSettingsDSHidePageDots);
     BOOL zeroWakeAnimation = on(kSettingsDSZeroWakeAnimation);
     BOOL zeroBacklightFade = on(kSettingsDSZeroBacklightFade);
     BOOL doubleTapToLock = on(kSettingsDSDoubleTapToLock);
@@ -5031,16 +5080,20 @@ static SettingsDarkTweaksResult settings_apply_dark_tweaks_from_defaults_locked(
         .disableAppLibrary = true,
         .disableIconFlyIn = true,
         .hideNewAppDots = true,
+        .hideDockBackground = true,
+        .hidePageDots = true,
         .zeroWakeAnimation = true,
         .zeroBacklightFade = true,
         .doubleTapToLock = true,
         .dragCoefficient = true,
     };
 
-    printf("[DST] apply appLib=%d flyIn=%d dots=%d wake=%d backlight=%d dblTap=%d drag=%d\n",
+    printf("[DST] apply appLib=%d flyIn=%d dots=%d dockBg=%d pageDots=%d wake=%d backlight=%d dblTap=%d drag=%d\n",
            disableAppLibrary,
            disableIconFlyIn,
            hideNewAppDots,
+           hideDockBackground,
+           hidePageDots,
            zeroWakeAnimation,
            zeroBacklightFade,
            doubleTapToLock,
@@ -5057,6 +5110,14 @@ static SettingsDarkTweaksResult settings_apply_dark_tweaks_from_defaults_locked(
     if (hideNewAppDots) {
         result.any = true;
         result.hideNewAppDots = darksword_tweak_hide_new_app_dots_in_session();
+    }
+    if (hideDockBackground) {
+        result.any = true;
+        result.hideDockBackground = darksword_tweak_hide_dock_background_in_session();
+    }
+    if (hidePageDots) {
+        result.any = true;
+        result.hidePageDots = darksword_tweak_hide_page_dots_in_session();
     }
     if (zeroWakeAnimation) {
         result.any = true;
@@ -5084,10 +5145,8 @@ static SettingsDarkTweaksResult settings_apply_dark_tweaks_from_defaults_locked(
 static void settings_close_springboard_session_locked(const char *reason);
 static bool settings_apply_lock_screen_duration_body(long long seconds)
 {
-    // On iOS 27 never start a silent chain here; the caller prompts and runs
-    // Terminus in the visible log window via settings_ensure_explicit_krw_async.
-    BOOL haveKRW = file_access_applies() ? settings_ensure_kexploit_for_read() : settings_ensure_kexploit();
-    if (!haveKRW) {
+    if (file_access_applies()) return cy_lock_duration_set(seconds);   // no SpringBoard session
+    if (!settings_ensure_kexploit()) {
         log_user("[LSD] Failed: kernel primitives were not acquired.\n");
         return false;
     }
@@ -5153,25 +5212,27 @@ static BOOL settings_apply_lock_screen_duration(long long seconds)
     }
 }
 
+static BOOL settings_apply_preference_switches(CYSwitchFile file, NSDictionary<NSString *, NSNumber *> *changes)
+{
+    if (__sync_val_compare_and_swap(&g_settings_actions_running, kSettingsLockFree, kSettingsLockAction)) {
+        log_user("[SWITCH] Another action is already running.\n");
+        return NO;
+    }
+    @try {
+        return cy_switches_set(file, changes);
+    } @finally {
+        __sync_lock_release(&g_settings_actions_running);
+    }
+}
+
 // The floor as iOS saved it, straight from SpringBoard's preferences file.
 // iOS 27 file access opens that folder without the exploit, while the way
 // through SpringBoard takes about a minute. NO: read it there instead.
 static BOOL settings_read_lock_screen_duration_file(long long *seconds)
 {
     if (!file_access_applies()) return NO;
-    NSString *folder = @"/private/var/mobile/Library/Preferences";
-    (void)file_access_ensure(nil);
-    (void)file_access_ensure_path(folder);
-    NSURL *file = [NSURL fileURLWithPath:[folder stringByAppendingPathComponent:@"com.apple.springboard.plist"]];
-    NSError *error = nil;
-    NSDictionary *plist = [NSDictionary dictionaryWithContentsOfURL:file error:&error];
-    if (!plist) {
-        printf("[LSD] preferences file not readable: %s\n", error.localizedDescription.UTF8String ?: "unknown");
-        return NO;
-    }
-    id value = plist[@"SBMinimumLockscreenIdleTime"];
-    if (value && ![value isKindOfClass:NSNumber.class]) return NO;
-    *seconds = [value longLongValue];   // not set: 0, stock timing
+    (void)cy_lock_duration_ready();
+    if (!cy_lock_duration_read(seconds)) return NO;
     printf("[LSD] read from the preferences file: %lld\n", *seconds);
     return YES;
 }
@@ -5181,6 +5242,10 @@ static BOOL settings_read_lock_screen_duration_file(long long *seconds)
 //   -3 = another action is running, -2 = no kernel access, -1 = channel/read error.
 static long long settings_read_lock_screen_duration(void)
 {
+    if (file_access_applies()) {
+        long long seconds = 0;
+        return settings_read_lock_screen_duration_file(&seconds) ? seconds : -4;
+    }
     if (__sync_val_compare_and_swap(&g_settings_actions_running, kSettingsLockFree, kSettingsLockAction)) {
         printf("[LSD] actions already running; ignoring read request\n");
         return -3;
@@ -7394,6 +7459,58 @@ static void settings_keepalive_idle_watch(uint64_t generation, NSUInteger idleCh
     });
 }
 
+// iOS 27: kernel access changes a socket queue of this process, and only
+// krw_deinit puts it back. iOS ends a suspended app without telling it; the
+// kernel then closes that socket and panics (sbflush, uipc_socket2.c). So give
+// kernel access up before Cyanide is suspended, once nothing uses it.
+static const int64_t kTerminusBackgroundGraceSeconds = 10;   // short app switches keep it
+static _Atomic uint64_t g_terminus_background_generation = 0;
+
+static BOOL settings_terminus_close_if_idle(void)
+{
+    if (settings_try_claim_action_slot() != kSettingsLockFree) return NO;
+    BOOL closed = NO;
+    @try {
+        if (g_app_in_background && !g_springboard_rc_ready && !settings_cleanup_in_progress() &&
+            !settings_any_registered_live_loop_running() &&
+            remote_call_inflight_count() == 0 && remote_call_helper_unaccounted_count() == 0) {
+            closed = kexploit_terminal_cleanup();
+            g_kexploit_done = NO;
+            kutils_reset_self_cache();
+            settings_notify_remote_call_state_changed_preserving_applied(YES);
+            printf("[SETTINGS] background: kernel access closed=%d\n", closed);
+        }
+    } @finally {
+        settings_release_actions_lock();
+    }
+    return closed;
+}
+
+static void settings_terminus_close_for_background(void)
+{
+    if (!terminus_backend_is_active() || terminus_backend_is_helper_client()) return;
+    uint64_t generation = ++g_terminus_background_generation;
+    __block UIBackgroundTaskIdentifier task = UIBackgroundTaskInvalid;
+    void (^endTask)(void) = ^{   // main queue only
+        if (task == UIBackgroundTaskInvalid) return;
+        [UIApplication.sharedApplication endBackgroundTask:task];
+        task = UIBackgroundTaskInvalid;
+    };
+    task = [UIApplication.sharedApplication beginBackgroundTaskWithName:@"Close kernel access"
+                                                      expirationHandler:^{
+        (void)settings_terminus_close_if_idle();
+        endTask();
+    }];
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        sleep((unsigned)kTerminusBackgroundGraceSeconds);
+        // A run can outlast the grace time: wait for it, however long.
+        while (generation == g_terminus_background_generation && g_app_in_background &&
+               terminus_backend_is_active() && !settings_terminus_close_if_idle())
+            usleep(500000);
+        dispatch_async(dispatch_get_main_queue(), endTask);
+    });
+}
+
 void settings_application_did_enter_background(void)
 {
     // Round 21: refuse NEW own-process exception-port traps from this moment
@@ -7446,6 +7563,7 @@ void settings_application_did_enter_background(void)
     // Hold the window until Cyanide's in-flight RemoteCall ops have drained,
     // then release it (background queue; passive poll — no shared-state touch).
     settings_safe_detach_drain_and_end(safeDetach, "backgrounding");
+    settings_terminus_close_for_background();
 
     NSUserDefaults *d = [NSUserDefaults standardUserDefaults];
     BOOL themerLiveNeeded =
@@ -7648,6 +7766,10 @@ void settings_location_services_set_async(int desired, BOOL allowFullExploit,
                 message = [NSString stringWithFormat:@"Location Services already %@.", enable ? @"on" : @"off"];
                 step(1.0f, enable ? @"Already on" : @"Already off", 0);
                 doneSent = YES;
+                return;
+            }
+            if (settings_springboard_session_blocked()) {
+                message = kSettingsSpringBoardUnsupportedMessage;
                 return;
             }
             log_user("[LOCSVC] Turning Location Services %s…\n", enable ? "on" : "off");
@@ -8286,6 +8408,7 @@ void settings_springboard_tool_async(const char *tag, BOOL (^work)(void),
         if (completion) dispatch_async(dispatch_get_main_queue(), ^{ completion(ok, message); });
     };
     if (!settings_device_supported()) { finish(NO, settings_unsupported_message()); return; }
+    if (settings_springboard_session_blocked()) { finish(NO, kSettingsSpringBoardUnsupportedMessage); return; }
     NSString *owner = [NSString stringWithUTF8String:tag ?: "Tool"];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         if (!settings_try_claim_actions_lock(owner.UTF8String, "[LARA] Another action is already running.")) {
@@ -9447,6 +9570,8 @@ static BOOL settings_key_is_dark_tweak(NSString *key)
     return [key isEqualToString:kSettingsDSDisableAppLibrary] ||
            [key isEqualToString:kSettingsDSDisableIconFlyIn] ||
            [key isEqualToString:kSettingsDSHideNewAppDots] ||
+           [key isEqualToString:kSettingsDSHideDockBackground] ||
+           [key isEqualToString:kSettingsDSHidePageDots] ||
            [key isEqualToString:kSettingsDSZeroWakeAnimation] ||
            [key isEqualToString:kSettingsDSZeroBacklightFade] ||
            [key isEqualToString:kSettingsDSDoubleTapToLock] ||
@@ -10102,6 +10227,8 @@ void settings_register_defaults(void)
         kSettingsDSDisableAppLibrary: @NO,
         kSettingsDSDisableIconFlyIn:  @NO,
         kSettingsDSHideNewAppDots:    @NO,
+        kSettingsDSHideDockBackground: @NO,
+        kSettingsDSHidePageDots: @NO,
         kSettingsDSZeroWakeAnimation: @NO,
         kSettingsDSZeroBacklightFade: @NO,
         kSettingsDSDoubleTapToLock:   @NO,
@@ -10268,15 +10395,6 @@ void settings_register_defaults(void)
         }
         [defaults setBool:YES forKey:kSettingsDockPadSplitMigration];
         [defaults synchronize];
-    }
-    NSString *selectedDockBundle = [defaults stringForKey:kSettingsSBCDockAppBundleID];
-    if ([selectedDockBundle isEqualToString:kSBCLegacyDockAppBundleID]) {
-        [defaults setObject:kSBCDefaultDockAppBundleID
-                    forKey:kSettingsSBCDockAppBundleID];
-        [defaults synchronize];
-        printf("[SETTINGS] SBC Dock app migrated %s -> %s\n",
-               kSBCLegacyDockAppBundleID.UTF8String,
-               kSBCDefaultDockAppBundleID.UTF8String);
     }
     settings_purge_legacy_access_auth();
     repotweaks_seed_default_repos();
@@ -10580,6 +10698,20 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
                 log_user("[DONE] No pending runtime changes to apply.\n");
                 runSucceeded = YES;
                 runCompletionMessage = @"Done. No pending runtime changes to apply.";
+                return;
+            }
+
+            if (needsSpringBoard && settings_springboard_session_blocked()) {
+                runCompletionMessage = kSettingsSpringBoardUnsupportedMessage;
+                log_user("[RUN] %s\n", runCompletionMessage.UTF8String);
+                return;
+            }
+
+            // Before the kernel stage: nobody should wait for a run that ends here.
+            if (needsSpringBoard && !TerminusDuoGeneralSessionActive() &&
+                terminus_backend_needs_reopen()) {
+                runCompletionMessage = kSettingsRunNeedsReopenMessage;
+                log_user("[RUN] %s\n", runCompletionMessage.UTF8String);
                 return;
             }
 
@@ -11088,7 +11220,9 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
                     NSString *sessionLost = nil;
                     settings_progress(&step, total, "Opening SpringBoard injection channel");
                     if (!settings_ensure_springboard_remote_call_locked()) {
-                        runCompletionMessage = terminus_backend_needs_restart()
+                        runCompletionMessage = terminus_backend_needs_reopen()
+                            ? kSettingsRunNeedsReopenMessage
+                            : terminus_backend_needs_restart()
                             ? kSettingsRunNeedsRestartMessage
                             : @"Failed: could not open the SpringBoard control session. Please try installing tweaks again.";
                         log_user("[RUN] %s\n", runCompletionMessage.UTF8String);
@@ -14506,6 +14640,18 @@ static BOOL pm_local_root_ensure_access(NSString **errorOut)
     return NO;
 }
 
+void settings_ensure_root_browser_async(UIViewController *presenter, void (^completion)(BOOL ready))
+{
+    __weak UIViewController *weakPresenter = presenter;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        BOOL ready = file_access_applies() && pm_local_root_ensure_access(NULL);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (ready) { completion(YES); return; }
+            settings_ensure_explicit_krw_async(weakPresenter, @"Root Access", completion);
+        });
+    });
+}
+
 static NSString *pm_local_errno_text(const char *what, int err)
 {
     return [NSString stringWithFormat:@"%s: %s", what, strerror(err > 0 ? err : EIO)];
@@ -15771,9 +15917,138 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
     settings_present_controller(ac, self);
 }
 
+#pragma mark Parallax, AirDrop and Liquid Glass
+// Liquid Glass is off for now (CYANIDE_LIQUID_GLASS_AVAILABLE): only its entry
+// in Settings → Tweaks is left out, the code stays.
+
+// The switches on the Liquid Glass page only choose; Apply writes them.
+static NSString * const kGlassChoicePrefix = @"GlassChoice.";
+
+- (NSDictionary<NSString *, NSNumber *> *)glassChoicesAllOff:(BOOL)allOff
+{
+    NSMutableDictionary *choices = [NSMutableDictionary dictionary];
+    for (NSDictionary *row in self.liquidGlassRows) {
+        NSString *key = row[@"switch"];
+        if (key) choices[key] = @(!allOff && [NSUserDefaults.standardUserDefaults boolForKey:row[@"key"]]);
+    }
+    return choices;
+}
+
+- (void)showGlassChoices:(NSDictionary<NSString *, NSNumber *> *)choices
+{
+    for (NSString *key in choices)
+        [NSUserDefaults.standardUserDefaults setBool:choices[key].boolValue
+                                              forKey:[kGlassChoicePrefix stringByAppendingString:key]];
+    [self.tableView reloadData];
+}
+
+// File access is normally enough. A run is only offered when it wasn't.
+- (void)applySwitches:(NSDictionary<NSString *, NSNumber *> *)changes file:(CYSwitchFile)file
+                named:(NSString *)name message:(NSString *)message mayRun:(BOOL)mayRun
+{
+    settings_show_activity_progress(name, nil, 60.0);
+    __weak typeof(self) weakSelf = self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        BOOL ok = settings_apply_preference_switches(file, changes);
+        BOOL offerRun = !ok && mayRun && !terminus_sbx_is_escaped();
+        dispatch_async(dispatch_get_main_queue(), ^{
+            settings_remove_followup_progress();
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf) return;
+            if (offerRun) {
+                settings_ensure_explicit_krw_async(strongSelf, name, ^(BOOL ready) {
+                    if (ready) [weakSelf applySwitches:changes file:file named:name message:message mayRun:NO];
+                });
+                return;
+            }
+            if (!ok) {
+                settings_simple_alert(strongSelf, name, @"The file could not be written.");
+                return;
+            }
+            if (file == CYSwitchFileGlobal) [strongSelf presentRespringPromptWithTitle:name message:message];
+            else settings_simple_alert(strongSelf, name, message);
+        });
+    });
+}
+
+- (void)readSwitches:(NSArray<NSString *> *)keys file:(CYSwitchFile)file named:(NSString *)name
+              result:(NSString *(^)(NSDictionary<NSString *, NSNumber *> *values))result
+{
+    settings_show_activity_progress(name, @"Reading the current value…", 60.0);
+    __weak typeof(self) weakSelf = self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSDictionary *values = cy_switches_read(file, keys);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            settings_remove_followup_progress();
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf) return;
+            settings_simple_alert(strongSelf, name, values ? result(values) : @"The file could not be read.");
+        });
+    });
+}
+
+- (void)runSwitchAction:(NSString *)action
+{
+    if ([action isEqualToString:@"parallax-off"])
+        [self applySwitches:@{ kCYSwitchNoParallax: @YES } file:CYSwitchFileGlobal named:@"Parallax"
+                    message:@"Parallax is turned off. Respring now to apply?" mayRun:YES];
+    else if ([action isEqualToString:@"parallax-restore"])
+        [self applySwitches:@{ kCYSwitchNoParallax: @NO } file:CYSwitchFileGlobal named:@"Parallax"
+                    message:@"Parallax is back to normal. Respring now to apply?" mayRun:YES];
+    else if ([action isEqualToString:@"parallax-read"])
+        [self readSwitches:@[ kCYSwitchNoParallax ] file:CYSwitchFileGlobal named:@"Parallax"
+                    result:^NSString *(NSDictionary *values) {
+            return [values[kCYSwitchNoParallax] boolValue] ? @"Parallax is turned off." : @"Parallax is on.";
+        }];
+    else if ([action isEqualToString:@"airdrop-unlimited"])
+        [self applySwitches:@{ kCYSwitchNoAirDropLimit: @YES } file:CYSwitchFileSharing named:@"AirDrop for Everyone"
+                    message:@"The 10-minute limit is removed. Now choose Everyone in the AirDrop settings." mayRun:YES];
+    else if ([action isEqualToString:@"airdrop-restore"])
+        [self applySwitches:@{ kCYSwitchNoAirDropLimit: @NO } file:CYSwitchFileSharing named:@"AirDrop for Everyone"
+                    message:@"The 10-minute limit is back. Check who can send to you in the AirDrop settings." mayRun:YES];
+    else if ([action isEqualToString:@"airdrop-read"])
+        [self readSwitches:@[ kCYSwitchNoAirDropLimit ] file:CYSwitchFileSharing named:@"AirDrop for Everyone"
+                    result:^NSString *(NSDictionary *values) {
+            return [values[kCYSwitchNoAirDropLimit] boolValue] ? @"The 10-minute limit is removed." : @"The 10-minute limit is active.";
+        }];
+    else if ([action isEqualToString:@"glass-apply"])
+        [self applySwitches:[self glassChoicesAllOff:NO] file:CYSwitchFileGlobal named:@"Liquid Glass"
+                    message:@"The glass settings are saved. Respring now to apply?" mayRun:YES];
+    else if ([action isEqualToString:@"glass-restore"]) {
+        NSDictionary *off = [self glassChoicesAllOff:YES];
+        [self showGlassChoices:off];
+        [self applySwitches:off file:CYSwitchFileGlobal named:@"Liquid Glass"
+                    message:@"The glass is back to normal. Respring now to apply?" mayRun:YES];
+    } else if ([action isEqualToString:@"glass-read"]) {
+        __weak typeof(self) weakSelf = self;
+        [self readSwitches:[self glassChoicesAllOff:YES].allKeys file:CYSwitchFileGlobal named:@"Liquid Glass"
+                    result:^NSString *(NSDictionary *values) {
+            [weakSelf showGlassChoices:values];
+            return @"The switches now show the saved settings.";
+        }];
+    }
+}
+
 - (void)runLockScreenDurationApply:(BOOL)remove
 {
     __weak typeof(self) weakSelf = self;
+    if (file_access_applies()) {
+        // A run is only needed when this boot has no file access yet.
+        settings_show_activity_progress(@"Lock Screen Duration", nil, 60.0);
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            BOOL writable = cy_lock_duration_ready();
+            dispatch_async(dispatch_get_main_queue(), ^{
+                settings_remove_followup_progress();
+                __strong typeof(weakSelf) strongSelf = weakSelf;
+                if (!strongSelf) return;
+                if (writable) { [strongSelf performLockScreenDurationApply:remove]; return; }
+                settings_ensure_explicit_krw_async(strongSelf, @"Lock Screen Duration", ^(BOOL ready) {
+                    if (ready) [weakSelf performLockScreenDurationApply:remove];
+                });
+            });
+        });
+        return;
+    }
     settings_ensure_explicit_krw_async(self, @"Lock Screen Duration", ^(BOOL ready) {
         if (ready) [weakSelf performLockScreenDurationApply:remove];
     });
@@ -15783,7 +16058,8 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
 {
     NSUserDefaults *d = [NSUserDefaults standardUserDefaults];
     long long seconds = remove ? 0 : settings_lock_duration_value(d);
-    settings_show_springboard_progress(@"Lock Screen Duration");
+    if (file_access_applies()) settings_show_activity_progress(@"Lock Screen Duration", nil, 60.0);
+    else settings_show_springboard_progress(@"Lock Screen Duration");
     __weak typeof(self) weakSelf = self;
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
         log_user("[LSD] %s lock screen duration%s.\n",
@@ -15799,7 +16075,8 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
             if (!ok) {
                 UIAlertController *err = [UIAlertController
                     alertControllerWithTitle:@"Lock Screen Duration"
-                                     message:@"Could not write the setting. Run the chain first, then try again."
+                                     message:file_access_applies() ? @"The file could not be written."
+                                         : @"Could not write the setting. Run the chain first, then try again."
                               preferredStyle:UIAlertControllerStyleAlert];
                 [err addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
                 settings_present_controller(err, strongSelf);
@@ -15837,7 +16114,8 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
 
 - (void)performLockScreenDurationRead
 {
-    settings_show_springboard_progress(@"Lock Screen Duration");
+    if (file_access_applies()) settings_show_activity_progress(@"Lock Screen Duration", nil, 60.0);
+    else settings_show_springboard_progress(@"Lock Screen Duration");
     __weak typeof(self) weakSelf = self;
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
         long long v = settings_read_lock_screen_duration();
@@ -15854,6 +16132,7 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
     NSString *msg;
     if (v == -3)      msg = @"Another action is running. Try again in a moment.";
     else if (v == -2) msg = @"Kernel access isn't active. Run the chain first, then try again.";
+    else if (v == -4) msg = @"The file could not be read.";
     else if (v < 0)   msg = @"Could not read the value — the SpringBoard channel wasn't available.";
     else if (v == 0)  msg = @"No floor is set — the lock screen uses stock timing.";
     else              msg = [NSString stringWithFormat:
@@ -15965,6 +16244,10 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
         [self readUpdateBlockOfferingRun:YES];
         return;
     }
+    if ([action isEqualToString:@"updates-notice"]) {
+        [self runUpdateNoticeRemoval];
+        return;
+    }
     CYUpdateBlock level = [action isEqualToString:@"updates-block"] ? CYUpdateBlockAudience : CYUpdateBlockOff;
     settings_ensure_explicit_krw_async(self, @"OTA Updates", ^(BOOL ready) {
         if (!ready) return;
@@ -15972,7 +16255,7 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
                      promptsForRespring:NO
                            successText:level == CYUpdateBlockOff
                                ? @"Updates are allowed again. Restart the device to finish."
-                               : @"Updates are blocked after a restart. An update message that is already shown can stay."
+                               : @"Updates are blocked after a restart. An update notice that is already shown can be cleared with Remove Update Notice."
                                   work:^BOOL{
             if (!settings_try_claim_actions_lock("OTA Updates", "[UPDATES] Another action is already running.")) return NO;
             @try {
@@ -15997,6 +16280,101 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
                 settings_release_actions_lock();
             }
         }];
+    });
+}
+
+- (void)runUpdateNoticeRemoval
+{
+    if (!cy_update_block_likely_active()) {
+        settings_simple_alert(self, @"Remove Update Notice",
+                              @"Block updates first. This action is only available while updates are blocked.");
+        return;
+    }
+    if (settings_springboard_session_blocked()) {
+        settings_simple_alert(self, @"Remove Update Notice", kSettingsSpringBoardUnsupportedMessage);
+        return;
+    }
+    __weak typeof(self) weakSelf = self;
+    settings_ensure_explicit_krw_async(self, @"Remove Update Notice", ^(BOOL ready) {
+        if (ready) [weakSelf performUpdateNoticeRemoval];
+    });
+}
+
+- (void)performUpdateNoticeRemoval
+{
+    settings_show_springboard_progress(@"Remove Update Notice");
+    __weak typeof(self) weakSelf = self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        CYUpdateNoticeClearResult result = {0};
+        BOOL ok = NO;
+        NSString *error = nil;
+        BOOL badgeWasSet = NO, badgeCleared = NO;
+        BOOL badgeOk = NO;
+        BOOL badgeWasSetBefore = NO;
+        BOOL badgeHandled = NO;
+        NSString *badgeError = nil;
+        NSString *refusal = nil;
+        BOOL busy = !settings_try_claim_actions_lock("Remove Update Notice",
+                                                     "[NOTICE] Another action is already running.");
+        if (!busy) {
+            @try {
+                if (!cy_update_block_effective_active()) {
+                    refusal = @"Block updates first. Remove Update Notice is only available while updates are blocked.";
+                } else {
+                    badgeWasSetBefore = cy_update_notice_badge_state();
+                    @synchronized (settings_rc_lock()) {
+                        if (settings_ensure_springboard_remote_call_locked()) {
+                            ok = cy_update_notice_clear_in_springboard(&result, &error);
+                            if (!settings_has_persistent_springboard_remote_call_user() && g_springboard_rc_ready)
+                                settings_destroy_springboard_remote_call_locked_internal_ex(
+                                    "Remove Update Notice done", YES, YES);
+                        } else {
+                            error = @"The SpringBoard channel couldn't be opened. Nothing was changed.";
+                        }
+                    }
+                    badgeOk = cy_update_notice_badge_clear(&badgeWasSet, &badgeCleared, &badgeError);
+                    if (!badgeOk) log_user("[NOTICE] Settings badge preference: %s\n",
+                                           (badgeError ?: @"failed").UTF8String);
+                    badgeHandled = badgeOk || result.badgeSwitchReset;
+                }
+            } @finally {
+                settings_release_actions_lock();
+            }
+        }
+
+        NSString *message;
+        if (busy) {
+            message = @"Another action is running. Try again in a moment.";
+        } else if (refusal) {
+            message = refusal;
+        } else if (!ok || !badgeHandled) {
+            NSMutableString *text = [NSMutableString string];
+            if (!ok) [text appendString:error ?: @"The update message couldn't be removed."];
+            if (!badgeHandled) {
+                if (text.length) [text appendString:@" "];
+                [text appendString:badgeError ?: @"The Settings badge setting couldn't be cleared."];
+            }
+            message = text.length ? text : @"The update notice couldn't be removed. Check the log.";
+        } else {
+            NSMutableString *text = [NSMutableString string];
+            if (result.updateFollowUpsSeen > 0) {
+                [text appendFormat:@"Removed %d update message%s from Settings. ",
+                 result.updateFollowUpsCleared, result.updateFollowUpsCleared == 1 ? "" : "s"];
+            }
+            if (result.iconBadgeWasSet && result.iconBadgeCleared)
+                [text appendString:@"The Settings icon badge was cleared. "];
+            else if (badgeWasSetBefore && badgeHandled)
+                [text appendString:@"The Settings badge setting was cleared. "];
+            if (result.updateFollowUpsSeen > 0)
+                [text appendString:@"Open Settings again to see the change."];
+            message = text.length ? text : @"The update notice is clear.";
+        }
+
+        dispatch_async(dispatch_get_main_queue(), ^{
+            settings_remove_followup_progress();
+            typeof(self) strongSelf = weakSelf;
+            if (strongSelf) settings_simple_alert(strongSelf, @"Remove Update Notice", message);
+        });
     });
 }
 
@@ -16106,6 +16484,10 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
 
 - (void)runAutomationBannersOp:(SettingsAutomationBannersOp)op
 {
+    if (settings_springboard_session_blocked()) {
+        settings_simple_alert(self, @"Automation Banners", kSettingsSpringBoardUnsupportedMessage);
+        return;
+    }
     __weak typeof(self) weakSelf = self;
     settings_ensure_explicit_krw_async(self, @"Automation Banners", ^(BOOL ready) {
         if (ready) [weakSelf performAutomationBannersOp:op];
@@ -16516,11 +16898,18 @@ static NSUInteger settings_tab_index_for_title(UITabBarController *tab, NSString
     if (!daemon_catalog_ota_disable_supported()) {
         if (!file_access_applies()) return @[];
         // Blocks the downloads instead of the services (update_blocker.h).
-        return @[
-            @{ @"kind": @"button", @"title": @"Block Updates",       @"action": @"updates-block" },
+        NSMutableArray<NSDictionary *> *rows = [NSMutableArray arrayWithObject:
+            @{ @"kind": @"button", @"title": @"Block Updates", @"action": @"updates-block" }];
+        // Only offer notice removal while Cyanide's own block is in place.
+        // With updates allowed again, the update service can immediately
+        // repost the badge, and the SpringBoard path is not worth using there.
+        if (cy_update_block_likely_active())
+            [rows addObject:@{ @"kind": @"button", @"title": @"Remove Update Notice", @"action": @"updates-notice" }];
+        [rows addObjectsFromArray:@[
             @{ @"kind": @"button", @"title": @"Allow Updates Again",  @"action": @"updates-allow" },
             @{ @"kind": @"button", @"title": @"Read Current Status",  @"action": @"updates-read" },
-        ];
+        ]];
+        return rows;
     }
     return @[
         @{ @"kind": @"button", @"title": @"Disable OTA Updates" },
@@ -16543,6 +16932,43 @@ static NSUInteger settings_tab_index_for_title(UITabBarController *tab, NSString
     return @[
         @{ @"kind": @"button", @"title": @"Hide Home Bar",    @"action": @"homebar-hide" },
         @{ @"kind": @"button", @"title": @"Restore Home Bar", @"action": @"homebar-restore" },
+    ];
+}
+
+- (NSArray<NSDictionary *> *)parallaxRows
+{
+    return @[
+        @{ @"kind": @"button", @"title": @"Turn Off Parallax",  @"action": @"parallax-off" },
+        @{ @"kind": @"button", @"title": @"Restore Parallax",   @"action": @"parallax-restore" },
+        @{ @"kind": @"button", @"title": @"Read Current Value", @"action": @"parallax-read" },
+    ];
+}
+
+- (NSArray<NSDictionary *> *)airDropRows
+{
+    return @[
+        @{ @"kind": @"button", @"title": @"Remove the 10-Minute Limit",  @"action": @"airdrop-unlimited" },
+        @{ @"kind": @"button", @"title": @"Restore the 10-Minute Limit", @"action": @"airdrop-restore" },
+        @{ @"kind": @"button", @"title": @"Read Current Value",          @"action": @"airdrop-read" },
+    ];
+}
+
+- (NSArray<NSDictionary *> *)liquidGlassRows
+{
+    NSDictionary *(^choice)(NSString *, NSString *) = ^NSDictionary *(NSString *key, NSString *title) {
+        return @{ @"kind": @"toggle", @"switch": key, @"title": title,
+                  @"key": [kGlassChoicePrefix stringByAppendingString:key] };
+    };
+    return @[
+        choice(kCYSwitchNoDockHighlight,   @"Remove Dock Highlight"),
+        choice(kCYSwitchNoFolderHighlight, @"Remove Folder Highlights"),
+        choice(kCYSwitchNoWidgetHighlight, @"Remove Widget Highlights"),
+        choice(kCYSwitchNoGlassShadows,    @"Remove Glass Shadows"),
+        choice(kCYSwitchNoGlassDock,       @"Dock Without Glass"),
+        choice(kCYSwitchNoGlassLockScreen, @"Lock Screen Without Glass"),
+        @{ @"kind": @"button", @"title": @"Apply Glass Settings", @"action": @"glass-apply" },
+        @{ @"kind": @"button", @"title": @"Restore All Glass",    @"action": @"glass-restore" },
+        @{ @"kind": @"button", @"title": @"Read Current Value",   @"action": @"glass-read" },
     ];
 }
 
@@ -17315,6 +17741,9 @@ static const NSInteger kPasscodePreviewRow = 1;
         case SectionAutomationBanners: return self.automationBannersRows;
         case SectionCallRecordingSound: return self.callRecordingSoundRows;
         case SectionHideHomeBar: return self.hideHomeBarRows;
+        case SectionParallax: return self.parallaxRows;
+        case SectionAirDrop: return self.airDropRows;
+        case SectionLiquidGlass: return self.liquidGlassRows;
         case SectionSwitcherAutoClose: return self.switcherAutoCloseRows;
         case SectionLiveWP: return self.liveWPRows;
         case SectionQuickLoader: return self.quickLoaderRows;
@@ -17331,7 +17760,7 @@ static const NSInteger kPasscodePreviewRow = 1;
 
 - (NSArray<NSDictionary *> *)allTweakBundleRows
 {
-    return @[
+    NSArray<NSDictionary *> *rows = @[
         @{ @"title": @"Launch Options",     @"icon": @"bolt.fill",                          @"color": [UIColor systemRedColor],    @"section": @(SectionLaunch) },
         @{ @"title": @"SBCustomizer",       @"icon": @"square.grid.3x3.fill",                @"color": [UIColor systemBlueColor],   @"section": @(SectionSBC) },
         @{ @"title": @"StatBar",            @"icon": @"thermometer.medium",                  @"color": [UIColor systemRedColor],    @"section": @(SectionStatBar) },
@@ -17361,6 +17790,14 @@ static const NSInteger kPasscodePreviewRow = 1;
         @{ @"title": @"Call Recording Sound", @"icon": @"speaker.slash.fill",               @"color": [UIColor systemRedColor],    @"section": @(SectionCallRecordingSound) },
         @{ @"title": @"Hide Home Bar",      @"icon": @"line.3.horizontal",                   @"color": [UIColor systemGrayColor],   @"section": @(SectionHideHomeBar) },
     ];
+    if (!file_access_applies()) return rows;   // settings that only iOS 27 is known to read
+    return [rows arrayByAddingObjectsFromArray:@[
+        @{ @"title": @"Parallax",             @"icon": @"move.3d",           @"color": [UIColor systemIndigoColor], @"section": @(SectionParallax) },
+        @{ @"title": @"AirDrop for Everyone", @"icon": @"dot.radiowaves.left.and.right", @"color": [UIColor systemBlueColor], @"section": @(SectionAirDrop) },
+#if CYANIDE_LIQUID_GLASS_AVAILABLE
+        @{ @"title": @"Liquid Glass",         @"icon": @"drop.fill",         @"color": [UIColor systemCyanColor],   @"section": @(SectionLiquidGlass) },
+#endif
+    ]];
 }
 
 UIViewController *settings_make_process_viewer(void)
@@ -17672,6 +18109,21 @@ static BOOL settings_is_mte_hidden_tool(NSDictionary *row)
                @"You are responsible for how you use this, at your own risk.\n\n"
                @"Credits: YangJiiii (@duongduong0908) for EnsWilde and Disable Call Recording, "
                @"@Little_34306 for the original concept, Cyanide port by zeroxjf.";
+    }
+    if (s == SectionParallax) {
+        return @"Stops the wallpaper and icons from moving when you tilt the phone. It needs a respring to show, "
+               @"and stays after respring and reboot until you restore it.\n\nCredits: Facet by huamidev, Nugget by leminlimez.";
+    }
+    if (s == SectionAirDrop) {
+        return @"iOS turns AirDrop's Everyone option off again after 10 minutes. This removes that limit. It works without a "
+               @"respring and stays after a reboot. Afterwards, choose Everyone in Settings › General › AirDrop.\n\n"
+               @"Anyone nearby can then send you AirDrop requests at any time, so go back to Contacts Only when you don't need it.\n\n"
+               @"Credits: Facet by huamidev, Nugget by leminlimez.";
+    }
+    if (s == SectionLiquidGlass) {
+        return @"Choose what to remove, then tap Apply. Highlights are the bright edges around the glass. It needs a respring to show, "
+               @"and stays after respring and reboot until you restore it. Apps keep their glass.\n\n"
+               @"Credits: Facet by huamidev, Nugget by leminlimez.";
     }
     if (s == SectionHideHomeBar) {
         return @"Hides the bar at the bottom of the screen. It needs a respring to show, "
@@ -21078,6 +21530,7 @@ void cyanide_present_contact(UIViewController *host)
     // so (read before the applied marker is cleared below).
     [[NSUserDefaults standardUserDefaults] setBool:sender.isOn forKey:key];
     printf("[SETTINGS] toggle %s=%d\n", key.UTF8String, sender.isOn);
+    if (row[@"switch"]) return;   // only a choice; its page has an Apply button
     // Switching a DarkSword patch off undoes it right away with an open
     // SpringBoard session (the live key handler), otherwise with the next run.
     if (!sender.isOn && settings_key_is_dark_tweak(key) && !g_springboard_rc_ready &&
@@ -22269,6 +22722,13 @@ void cyanide_present_contact(UIViewController *host)
         NSArray<NSDictionary *> *rows = [self rowsForSection:SectionSupervision];
         if (indexPath.row < (NSInteger)rows.count)
             [self runSupervisionAction:rows[indexPath.row][@"action"]];
+        return;
+    }
+
+    if (indexPath.section == SectionParallax || indexPath.section == SectionAirDrop ||
+        indexPath.section == SectionLiquidGlass) {
+        NSArray<NSDictionary *> *rows = [self rowsForSection:indexPath.section];
+        if (indexPath.row < (NSInteger)rows.count) [self runSwitchAction:rows[indexPath.row][@"action"]];
         return;
     }
 

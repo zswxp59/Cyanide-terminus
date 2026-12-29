@@ -115,6 +115,64 @@
 		<string>การอัปเดตถูกปิดกั้นแล้ว มีผลตั้งแต่การรีสตาร์ทครั้งถัดไป</string>
 		<key>Updates are not blocked.</key>
 		<string>การอัปเดตไม่ได้ถูกปิดกั้น</string>
+		<key>This isn't supported on the iPhone 11 family and iPhone SE (2nd generation) on iOS 27 yet. Nothing was changed.</key>
+		<string>ยังไม่รองรับบน iPhone 11 ทุกรุ่นและ iPhone SE (รุ่นที่ 2) ที่ใช้ iOS 27 ไม่มีการเปลี่ยนแปลงใดๆ</string>
+		<key>The file could not be read.</key>
+		<string>อ่านไฟล์ไม่ได้</string>
+		<key>Parallax</key>
+		<string>พารัลแลกซ์</string>
+		<key>AirDrop for Everyone</key>
+		<string>AirDrop สำหรับทุกคน</string>
+		<key>Liquid Glass</key>
+		<string>Liquid Glass</string>
+		<key>Turn Off Parallax</key>
+		<string>ปิดพารัลแลกซ์</string>
+		<key>Restore Parallax</key>
+		<string>คืนค่าพารัลแลกซ์</string>
+		<key>Remove the 10-Minute Limit</key>
+		<string>ลบขีดจำกัด 10 นาที</string>
+		<key>Restore the 10-Minute Limit</key>
+		<string>คืนค่าขีดจำกัด 10 นาที</string>
+		<key>Remove Dock Highlight</key>
+		<string>ลบแสงขอบของ Dock</string>
+		<key>Remove Folder Highlights</key>
+		<string>ลบแสงขอบของโฟลเดอร์</string>
+		<key>Remove Widget Highlights</key>
+		<string>ลบแสงขอบของวิดเจ็ต</string>
+		<key>Remove Glass Shadows</key>
+		<string>ลบเงาของกระจก</string>
+		<key>Dock Without Glass</key>
+		<string>Dock แบบไม่มีกระจก</string>
+		<key>Lock Screen Without Glass</key>
+		<string>หน้าจอล็อคแบบไม่มีกระจก</string>
+		<key>Apply Glass Settings</key>
+		<string>ใช้การตั้งค่ากระจก</string>
+		<key>Restore All Glass</key>
+		<string>คืนค่ากระจกทั้งหมด</string>
+		<key>Parallax is turned off. Respring now to apply?</key>
+		<string>ปิดพารัลแลกซ์แล้ว ต้องการ Respring ตอนนี้เพื่อใช้งานหรือไม่</string>
+		<key>Parallax is back to normal. Respring now to apply?</key>
+		<string>พารัลแลกซ์กลับเป็นปกติแล้ว ต้องการ Respring ตอนนี้เพื่อใช้งานหรือไม่</string>
+		<key>Parallax is turned off.</key>
+		<string>พารัลแลกซ์ปิดอยู่</string>
+		<key>Parallax is on.</key>
+		<string>พารัลแลกซ์เปิดอยู่</string>
+		<key>The 10-minute limit is removed. Now choose Everyone in the AirDrop settings.</key>
+		<string>ลบขีดจำกัด 10 นาทีแล้ว ตอนนี้ให้เลือก “ทุกคน” ในการตั้งค่า AirDrop</string>
+		<key>The 10-minute limit is back. Check who can send to you in the AirDrop settings.</key>
+		<string>คืนค่าขีดจำกัด 10 นาทีแล้ว ตรวจสอบในการตั้งค่า AirDrop ว่าใครส่งถึงคุณได้บ้าง</string>
+		<key>The 10-minute limit is removed.</key>
+		<string>ลบขีดจำกัด 10 นาทีอยู่</string>
+		<key>The 10-minute limit is active.</key>
+		<string>ขีดจำกัด 10 นาทีทำงานอยู่</string>
+		<key>The glass settings are saved. Respring now to apply?</key>
+		<string>บันทึกการตั้งค่ากระจกแล้ว ต้องการ Respring ตอนนี้เพื่อใช้งานหรือไม่</string>
+		<key>The glass is back to normal. Respring now to apply?</key>
+		<string>กระจกกลับเป็นปกติแล้ว ต้องการ Respring ตอนนี้เพื่อใช้งานหรือไม่</string>
+		<key>The switches now show the saved settings.</key>
+		<string>ตอนนี้สวิตช์แสดงการตั้งค่าที่บันทึกไว้</string>
+		<key>Root Access needs kernel access. Pull down to start a run.</key>
+		<string>การเข้าถึง root ต้องใช้การเข้าถึงเคอร์เนล ดึงลงเพื่อเริ่ม</string>
 		<key>System Cleanup</key>
 		<string>ล้างข้อมูลระบบ</string>
 		<key>The Location Services request was superseded before it finished.</key>
@@ -201,6 +259,8 @@
 		<string>ใช้การเปลี่ยนแปลงของตัวติดตั้งทันที</string>
 		<key>Apply Lock Screen Duration</key>
 		<string>ใช้ระยะเวลาของหน้าจอล็อก</string>
+		<key>Apply only this tweak now? The rest of the queue stays as it is.</key>
+		<string>ใช้เฉพาะทวีคนี้ตอนนี้หรือไม่ รายการอื่นในคิวจะคงเดิม</string>
 		<key>Apply Now</key>
 		<string>ใช้ตอนนี้</string>
 		<key>Apply Pairing Override</key>
@@ -799,6 +859,12 @@
 		<string>ย้อนกลับ</string>
 		<key>Review Folders</key>
 		<string>ตรวจสอบโฟลเดอร์</string>
+		<key>Close Cyanide?</key>
+		<string>ปิด Cyanide หรือไม่</string>
+		<key>Close Cyanide</key>
+		<string>ปิด Cyanide</string>
+		<key>To apply more tweaks, close Cyanide and open it again. No restart is needed. Tweaks you turned on in this run stay queued; add anything else to the queue again.</key>
+		<string>หากต้องการใช้ทวีคเพิ่ม ให้ปิด Cyanide แล้วเปิดใหม่ ไม่ต้องรีสตาร์ท ทวีคที่เปิดในการทำงานครั้งนี้จะยังอยู่ในคิว ส่วนอย่างอื่นให้เพิ่มใหม่อีกครั้ง</string>
 		<key>Run Again</key>
 		<string>เรียกใช้อีกครั้ง</string>
 		<key>Run Exploit</key>

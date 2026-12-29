@@ -23,6 +23,9 @@ for section, title in {
     "SectionNanoRegistry": "Watch Pairing",
     "SectionCallRecordingSound": "Call Recording Sound",
     "SectionHideHomeBar": "Hide Home Bar",
+    "SectionParallax": "Parallax",
+    "SectionAirDrop": "AirDrop for Everyone",
+    "SectionLiquidGlass": "Liquid Glass",
 }.items():
     assert f'name:@"{title}' not in catalog, f"{title} is still a package"
     assert section not in catalog, f"{section} is still used by a package"

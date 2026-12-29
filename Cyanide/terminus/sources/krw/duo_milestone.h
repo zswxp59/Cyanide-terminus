@@ -196,6 +196,9 @@ FOUNDATION_EXPORT BOOL krw_duo_general_session_start(
 /// (threads_ro rotated). A SpringBoard/device reboot is required before the
 /// next session; the target thread cannot be safely re-armed in this boot.
 FOUNDATION_EXPORT BOOL TerminusDuoCleanupRequiresReboot(void);
+/// YES when that session ended cleanly otherwise: a new Cyanide process can
+/// open the next one, so closing and reopening the app is enough.
+FOUNDATION_EXPORT BOOL TerminusDuoCleanupReopenSuffices(void);
 FOUNDATION_EXPORT void krw_duo_general_session_stop(void);
 FOUNDATION_EXPORT BOOL krw_duo_general_session_active(void);
 /// Why a general session ended by itself; None while it runs and after a

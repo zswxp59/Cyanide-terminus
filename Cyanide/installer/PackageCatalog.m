@@ -490,6 +490,30 @@ static const NSInteger kSecSwitcherAutoClose = SectionSwitcherAutoClose;
                                      enabledKey:kSettingsDSHideNewAppDots
                                           isNew:YES],
 
+            [[Package alloc] initWithIdentifier:@"com.darksword.hide-dock-background"
+                                           name:@"Hide Dock Background"
+                               shortDescription:@"No glass or blur behind the Dock icons"
+                                longDescription:@"Hides the bar behind the Dock icons, so they sit directly on the wallpaper. The icons and their layout stay as they are. Turn it off to bring the bar back; a respring also does."
+                                        version:version
+                                         author:@"kolbicz"
+                                       category:@"SpringBoard"
+                                     symbolName:@"dock.rectangle"
+                                           kind:PackageInstallKindToggle
+                                     enabledKey:kSettingsDSHideDockBackground
+                                          isNew:YES],
+
+            [[Package alloc] initWithIdentifier:@"com.darksword.hide-page-dots"
+                                           name:@"Hide Page Dots"
+                               shortDescription:@"No page dots on the Home Screen"
+                                longDescription:@"Hides the row of dots above the Dock that shows which Home Screen page you are on. The Search button, if you use it, stays. Tapping or swiping where the dots were still works, for example to move quickly through your pages. Dots inside folders stay. Turn it off to bring the dots back; a respring also does."
+                                        version:version
+                                         author:@"kolbicz"
+                                       category:@"SpringBoard"
+                                     symbolName:@"ellipsis"
+                                           kind:PackageInstallKindToggle
+                                     enabledKey:kSettingsDSHidePageDots
+                                          isNew:YES],
+
             [[Package alloc] initWithIdentifier:@"com.darksword.zero-wake-animation"
                                            name:@"Zero Wake Animation"
                                shortDescription:@"Snap on instantly when waking"

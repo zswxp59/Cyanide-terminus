@@ -115,6 +115,64 @@
 		<string>Güncellemeler engellendi. Bir sonraki yeniden başlatmadan itibaren geçerlidir.</string>
 		<key>Updates are not blocked.</key>
 		<string>Güncellemeler engellenmiyor.</string>
+		<key>This isn't supported on the iPhone 11 family and iPhone SE (2nd generation) on iOS 27 yet. Nothing was changed.</key>
+		<string>Bu, iOS 27 yüklü iPhone 11 ailesinde ve iPhone SE’de (2. nesil) henüz desteklenmiyor. Hiçbir şey değiştirilmedi.</string>
+		<key>The file could not be read.</key>
+		<string>Dosya okunamadı.</string>
+		<key>Parallax</key>
+		<string>Paralaks</string>
+		<key>AirDrop for Everyone</key>
+		<string>Herkes için AirDrop</string>
+		<key>Liquid Glass</key>
+		<string>Liquid Glass</string>
+		<key>Turn Off Parallax</key>
+		<string>Paralaksı Kapat</string>
+		<key>Restore Parallax</key>
+		<string>Paralaksı Geri Yükle</string>
+		<key>Remove the 10-Minute Limit</key>
+		<string>10 Dakika Sınırını Kaldır</string>
+		<key>Restore the 10-Minute Limit</key>
+		<string>10 Dakika Sınırını Geri Yükle</string>
+		<key>Remove Dock Highlight</key>
+		<string>Dock Parlaklığını Kaldır</string>
+		<key>Remove Folder Highlights</key>
+		<string>Klasör Parlaklığını Kaldır</string>
+		<key>Remove Widget Highlights</key>
+		<string>Widget Parlaklığını Kaldır</string>
+		<key>Remove Glass Shadows</key>
+		<string>Cam Gölgelerini Kaldır</string>
+		<key>Dock Without Glass</key>
+		<string>Camsız Dock</string>
+		<key>Lock Screen Without Glass</key>
+		<string>Camsız Kilit Ekranı</string>
+		<key>Apply Glass Settings</key>
+		<string>Cam Ayarlarını Uygula</string>
+		<key>Restore All Glass</key>
+		<string>Tüm Camı Geri Yükle</string>
+		<key>Parallax is turned off. Respring now to apply?</key>
+		<string>Paralaks kapatıldı. Uygulamak için şimdi respring yapılsın mı?</string>
+		<key>Parallax is back to normal. Respring now to apply?</key>
+		<string>Paralaks normale döndü. Uygulamak için şimdi respring yapılsın mı?</string>
+		<key>Parallax is turned off.</key>
+		<string>Paralaks kapalı.</string>
+		<key>Parallax is on.</key>
+		<string>Paralaks açık.</string>
+		<key>The 10-minute limit is removed. Now choose Everyone in the AirDrop settings.</key>
+		<string>10 dakika sınırı kaldırıldı. Şimdi AirDrop ayarlarında Herkes’i seçin.</string>
+		<key>The 10-minute limit is back. Check who can send to you in the AirDrop settings.</key>
+		<string>10 dakika sınırı geri geldi. AirDrop ayarlarında size kimlerin gönderebileceğini kontrol edin.</string>
+		<key>The 10-minute limit is removed.</key>
+		<string>10 dakika sınırı kaldırılmış.</string>
+		<key>The 10-minute limit is active.</key>
+		<string>10 dakika sınırı etkin.</string>
+		<key>The glass settings are saved. Respring now to apply?</key>
+		<string>Cam ayarları kaydedildi. Uygulamak için şimdi respring yapılsın mı?</string>
+		<key>The glass is back to normal. Respring now to apply?</key>
+		<string>Cam normale döndü. Uygulamak için şimdi respring yapılsın mı?</string>
+		<key>The switches now show the saved settings.</key>
+		<string>Anahtarlar artık kayıtlı ayarları gösteriyor.</string>
+		<key>Root Access needs kernel access. Pull down to start a run.</key>
+		<string>Root erişimi için çekirdek erişimi gerekir. Başlatmak için aşağı çekin.</string>
 		<key>System Cleanup</key>
 		<string>Sistem Temizliği</string>
 		<key>The Location Services request was superseded before it finished.</key>
@@ -201,6 +259,8 @@
 		<string>Yükleyici değişikliklerini hemen uygula</string>
 		<key>Apply Lock Screen Duration</key>
 		<string>Kilit ekranı süresini uygula</string>
+		<key>Apply only this tweak now? The rest of the queue stays as it is.</key>
+		<string>Şimdi yalnızca bu tweak uygulansın mı? Kuyruğun geri kalanı olduğu gibi kalır.</string>
 		<key>Apply Now</key>
 		<string>Şimdi uygula</string>
 		<key>Apply Pairing Override</key>
@@ -799,6 +859,12 @@
 		<string>Geri al</string>
 		<key>Review Folders</key>
 		<string>Klasörleri incele</string>
+		<key>Close Cyanide?</key>
+		<string>Cyanide kapatılsın mı?</string>
+		<key>Close Cyanide</key>
+		<string>Cyanide’ı Kapat</string>
+		<key>To apply more tweaks, close Cyanide and open it again. No restart is needed. Tweaks you turned on in this run stay queued; add anything else to the queue again.</key>
+		<string>Daha fazla tweak uygulamak için Cyanide’ı kapatıp yeniden açın. Yeniden başlatma gerekmez. Bu çalıştırmada açtığınız tweak’ler kuyrukta kalır; diğerlerini yeniden ekleyin.</string>
 		<key>Run Again</key>
 		<string>Yeniden çalıştır</string>
 		<key>Run Exploit</key>

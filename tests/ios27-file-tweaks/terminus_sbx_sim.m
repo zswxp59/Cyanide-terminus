@@ -128,6 +128,7 @@ int terminus_backend_kwrite64_exact(uint64_t address, uint64_t value)
 
 bool terminus_backend_is_active(void) { return gFakeKRWReady; }
 bool terminus_backend_is_ready(void) { return gFakeKRWReady; }
+bool terminus_backend_resume_bulk_reads(void) { return true; }
 uint64_t terminus_backend_allproc(void) { return gAllprocSlot; }
 uint64_t proc_self(void) { return gSelfProcAddr; }
 

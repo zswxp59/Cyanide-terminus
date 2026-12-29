@@ -115,6 +115,64 @@
 		<string>업데이트가 차단되었습니다. 다음 재시동부터 적용됩니다.</string>
 		<key>Updates are not blocked.</key>
 		<string>업데이트가 차단되지 않았습니다.</string>
+		<key>This isn't supported on the iPhone 11 family and iPhone SE (2nd generation) on iOS 27 yet. Nothing was changed.</key>
+		<string>iOS 27의 iPhone 11 시리즈와 iPhone SE(2세대)에서는 아직 지원되지 않습니다. 변경된 내용이 없습니다.</string>
+		<key>The file could not be read.</key>
+		<string>파일을 읽을 수 없습니다.</string>
+		<key>Parallax</key>
+		<string>시차 효과</string>
+		<key>AirDrop for Everyone</key>
+		<string>모든 사람에게 AirDrop 허용</string>
+		<key>Liquid Glass</key>
+		<string>Liquid Glass</string>
+		<key>Turn Off Parallax</key>
+		<string>시차 효과 끄기</string>
+		<key>Restore Parallax</key>
+		<string>시차 효과 복원</string>
+		<key>Remove the 10-Minute Limit</key>
+		<string>10분 제한 제거</string>
+		<key>Restore the 10-Minute Limit</key>
+		<string>10분 제한 복원</string>
+		<key>Remove Dock Highlight</key>
+		<string>Dock 하이라이트 제거</string>
+		<key>Remove Folder Highlights</key>
+		<string>폴더 하이라이트 제거</string>
+		<key>Remove Widget Highlights</key>
+		<string>위젯 하이라이트 제거</string>
+		<key>Remove Glass Shadows</key>
+		<string>유리 그림자 제거</string>
+		<key>Dock Without Glass</key>
+		<string>유리 없는 Dock</string>
+		<key>Lock Screen Without Glass</key>
+		<string>유리 없는 잠금 화면</string>
+		<key>Apply Glass Settings</key>
+		<string>유리 설정 적용</string>
+		<key>Restore All Glass</key>
+		<string>모든 유리 복원</string>
+		<key>Parallax is turned off. Respring now to apply?</key>
+		<string>시차 효과를 껐습니다. 지금 리스프링하여 적용할까요?</string>
+		<key>Parallax is back to normal. Respring now to apply?</key>
+		<string>시차 효과를 되돌렸습니다. 지금 리스프링하여 적용할까요?</string>
+		<key>Parallax is turned off.</key>
+		<string>시차 효과가 꺼져 있습니다.</string>
+		<key>Parallax is on.</key>
+		<string>시차 효과가 켜져 있습니다.</string>
+		<key>The 10-minute limit is removed. Now choose Everyone in the AirDrop settings.</key>
+		<string>10분 제한을 제거했습니다. 이제 AirDrop 설정에서 ‘모든 사람’을 선택하세요.</string>
+		<key>The 10-minute limit is back. Check who can send to you in the AirDrop settings.</key>
+		<string>10분 제한을 되돌렸습니다. AirDrop 설정에서 누가 보낼 수 있는지 확인하세요.</string>
+		<key>The 10-minute limit is removed.</key>
+		<string>10분 제한이 제거되어 있습니다.</string>
+		<key>The 10-minute limit is active.</key>
+		<string>10분 제한이 활성화되어 있습니다.</string>
+		<key>The glass settings are saved. Respring now to apply?</key>
+		<string>유리 설정을 저장했습니다. 지금 리스프링하여 적용할까요?</string>
+		<key>The glass is back to normal. Respring now to apply?</key>
+		<string>유리를 되돌렸습니다. 지금 리스프링하여 적용할까요?</string>
+		<key>The switches now show the saved settings.</key>
+		<string>이제 스위치에 저장된 설정이 표시됩니다.</string>
+		<key>Root Access needs kernel access. Pull down to start a run.</key>
+		<string>루트 접근에는 커널 접근이 필요합니다. 아래로 당겨 시작하세요.</string>
 		<key>System Cleanup</key>
 		<string>시스템 정리</string>
 		<key>The Location Services request was superseded before it finished.</key>
@@ -201,6 +259,8 @@
 		<string>설치 프로그램 변경 사항 즉시 적용</string>
 		<key>Apply Lock Screen Duration</key>
 		<string>잠금 화면 표시 시간 적용</string>
+		<key>Apply only this tweak now? The rest of the queue stays as it is.</key>
+		<string>이 트윅만 지금 적용할까요? 대기열의 나머지는 그대로 유지됩니다.</string>
 		<key>Apply Now</key>
 		<string>지금 적용</string>
 		<key>Apply Pairing Override</key>
@@ -799,6 +859,12 @@
 		<string>되돌리기</string>
 		<key>Review Folders</key>
 		<string>폴더 검토</string>
+		<key>Close Cyanide?</key>
+		<string>Cyanide를 닫을까요?</string>
+		<key>Close Cyanide</key>
+		<string>Cyanide 닫기</string>
+		<key>To apply more tweaks, close Cyanide and open it again. No restart is needed. Tweaks you turned on in this run stay queued; add anything else to the queue again.</key>
+		<string>트윅을 더 적용하려면 Cyanide를 닫았다가 다시 여세요. 재시동은 필요 없습니다. 이번 실행에서 켠 트윅은 대기열에 남으며, 나머지는 다시 추가하세요.</string>
 		<key>Run Again</key>
 		<string>다시 실행</string>
 		<key>Run Exploit</key>

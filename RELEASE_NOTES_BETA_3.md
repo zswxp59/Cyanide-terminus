@@ -81,7 +81,7 @@ If your iPhone is in the "not confirmed" table, start with one simple tweak, suc
 
 ## Credits
 
-iOS 27 support is built on [Terminus](https://github.com/Revealer-team/Terminus) by the Revealer team. See the [Terminus credits](https://github.com/Revealer-team/Terminus#credits) for the full list. The file tools use `hotd0g` from [WQ Files](https://github.com/kolbicz/WQFiles). Cyanide's Terminus code is under GPL-3.0 and the rest is under AGPL-3.0. You can read both licenses in the app under Settings → About → Licenses.
+iOS 27 support is built on [Terminus](https://github.com/Revealer-team/Terminus) by the Revealer team. See the [Terminus credits](https://github.com/Revealer-team/Terminus#credits) for the full list. The file tools use [hotd0g](https://github.com/lostfnm/hotd0g) by Simon Münch (lostfnm), through its version in [WQ Files](https://github.com/kolbicz/WQFiles). Cyanide's Terminus code is under GPL-3.0 and the rest is under AGPL-3.0. You can read both licenses in the app under Settings → About → Licenses.
 
 New device support in this beta also builds on work by:
 

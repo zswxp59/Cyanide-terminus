@@ -62,6 +62,10 @@ typedef NS_ENUM(NSInteger, PackageQueueIntent) {
 // applied yet.
 - (BOOL)commitOnlyQueuedPackages;
 
+// Commits and runs just this toggle tweak; everything else stays queued. Turns
+// it off when that is what's queued for it, otherwise applies it (again).
+- (BOOL)commitOnlyPackage:(Package *)package;
+
 // Queues an enabled toggle tweak that waits to be applied again explicitly,
 // so "Apply Installer changes right away" applies it by itself.
 - (void)applyPackageNow:(Package *)package;

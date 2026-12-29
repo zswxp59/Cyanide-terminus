@@ -4,7 +4,7 @@ Original work: Terminus, https://github.com/Revealer-team/Terminus
 Copyright (C) 2026 Terminus contributors.
 License: GNU General Public License version 3 (GPL-3.0).
 
-Cyanide includes Terminus source code and resources, and adapts Terminus code for its iOS 27 support: kernel access, the KASLR resolver, device profiles, RemoteCall, and sandbox-extension token issuance (Cyanide/kexploit/terminus_sbx.m adapts Terminus's sandbox_token.m, also distributed in 34306/FilzaJailed27, based on an idea by CrazyMind90; APFS inode uid/gid offsets and the owner-write pattern also follow that file and rooootdev/lara). The Cyanide contributors have modified this code since 2026-12-26. PROVENANCE.txt lists the original commit and the changed files.
+Cyanide includes Terminus source code and resources, and adapts Terminus code for its iOS 27 support: kernel access, the KASLR resolver, device profiles, RemoteCall, and sandbox-extension token issuance (Cyanide/kexploit/terminus_sbx.m adapts Terminus's sandbox_token.m, also distributed in FilzaJailed27 by Huy Nguyen, full credits at https://github.com/34306/FilzaJailed27#credit; APFS inode uid/gid offsets and the owner-write pattern also follow that file and rooootdev/lara). The Cyanide contributors have modified this code since 2026-12-26. PROVENANCE.txt lists the original commit and the changed files.
 
 The Terminus-derived parts remain under GPL-3.0. The rest of Cyanide is under AGPL-3.0, and third-party components keep their own licenses. Section 13 of GPL-3.0 and section 13 of AGPL-3.0 permit this combination.
 

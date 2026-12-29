@@ -115,7 +115,10 @@ typedef NS_ENUM(NSInteger, CYPickerSection) {
     __weak typeof(self) weakSelf = self;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSMutableDictionary<NSString *, CYPickerApp *> *byID = [NSMutableDictionary dictionary];
-        for (FBAppContainer *c in fb_app_data_containers()) {
+        NSArray<FBAppContainer *> *found = fb_app_data_containers();
+        // iOS 27 opens the app folders but not always the file naming the app.
+        if (!found.count) found = fb_home_screen_apps();
+        for (FBAppContainer *c in found) {
             if (!c.identifier.length || byID[c.identifier]) continue;
             CYPickerApp *app = [CYPickerApp new];
             app.bundleID = c.identifier;

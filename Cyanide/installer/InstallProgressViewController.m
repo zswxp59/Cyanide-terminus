@@ -21,6 +21,7 @@
 @property (nonatomic, strong) NSLayoutConstraint *retryButtonWidth;
 @property (nonatomic, assign) BOOL completed;
 @property (nonatomic, assign) BOOL needsRestart;
+@property (nonatomic, assign) BOOL needsReopen;
 @property (nonatomic, assign) BOOL didPromptForHideHomeBarRespring;
 @end
 
@@ -199,9 +200,10 @@
     self.needsRestart = !success &&
         ([message isEqualToString:kSettingsRunNeedsRestartMessage] ||
          [message isEqualToString:kSettingsRunKASLRFailedMessage]);
-    [self.retryButton setTitle:self.needsRestart ? @"Restart…" : @"Run Again"
+    self.needsReopen = !success && [message isEqualToString:kSettingsRunNeedsReopenMessage];
+    [self.retryButton setTitle:self.needsRestart ? @"Restart…" : self.needsReopen ? @"Close…" : @"Run Again"
                       forState:UIControlStateNormal];
-    BOOL showButton = canRetry || self.needsRestart;
+    BOOL showButton = canRetry || self.needsRestart || self.needsReopen;
     self.retryButton.hidden = !showButton;
     self.retryButtonWidth.constant = showButton ? 90.0 : 0.0;
     if (success &&
@@ -234,8 +236,30 @@
     [self presentViewController:alert animated:YES completion:nil];
 }
 
+- (void)showCloseOption
+{
+    UIAlertController *alert = [UIAlertController
+        alertControllerWithTitle:@"Close Cyanide?"
+                         message:@"To apply more tweaks, close Cyanide and open it again. No restart is needed. Tweaks you turned on in this run stay queued; add anything else to the queue again."
+                  preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Close Cyanide" style:UIAlertActionStyleDefault
+                                            handler:^(UIAlertAction *action) {
+        // Off the main thread and with the usual cleanup, like SIGTERM.
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            settings_best_effort_termination_cleanup("closed to run again");
+            _Exit(0);
+        });
+    }]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
 - (void)didTapRetry
 {
+    if (self.needsReopen) {
+        [self showCloseOption];
+        return;
+    }
     if (self.needsRestart) {
         [self showRestartOptions];
         return;
@@ -308,6 +332,7 @@
         : presenter.navigationController;
     [self dismissViewControllerAnimated:YES completion:^{
         if (!nav) return;
+        if (self.keepsQueueOpen && [PackageQueue sharedQueue].pendingCount > 0) return;
         NSMutableArray<__kindof UIViewController *> *stack = [nav.viewControllers mutableCopy];
         NSInteger removed = 0;
         for (NSInteger i = (NSInteger)stack.count - 1; i >= 0; i--) {

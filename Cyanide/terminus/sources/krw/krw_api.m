@@ -200,6 +200,17 @@ int krw_kreadbuf(uint64_t address, void *output, size_t size) {
     }
 }
 
+BOOL krw_kread_bulk_session_active(void) {
+    NSRecursiveLock *lock = KRWAPILock();
+    [lock lock];
+    @try {
+        KRWContext *context = KRWAPIContext();
+        return context && [context isBulkReadSessionActive];
+    } @finally {
+        [lock unlock];
+    }
+}
+
 int krw_kwritebuf(uint64_t address, const void *input, size_t size) {
     NSRecursiveLock *lock = KRWAPILock();
     [lock lock];

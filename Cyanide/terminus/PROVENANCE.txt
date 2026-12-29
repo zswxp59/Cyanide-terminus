@@ -87,7 +87,8 @@ layout-only self-test used to validate the resolver without installing a
 handler; Cyanide/SettingsViewController.m wires it to the hidden
 -TerminusLayoutSelfTest launch argument. Cyanide/kexploit/terminus_sbx.m adapts Terminus's
 sandbox_token.m sandbox-extension token method (via FilzaJailed27 by Huy Nguyen,
-Little_34306, under terminus/krw/sandbox_token.m; original idea by CrazyMind90;
+Little_34306, under terminus/krw/sandbox_token.m; full credits at
+https://github.com/34306/FilzaJailed27#credit; original idea by CrazyMind90;
 FilzaJailed27 credits Duy Tran, khanhduytran0, for the sandbox hook token) and
 its APFS inode owner-write pattern, using Cyanide's terminus_backend_* KRW
 interface so it also works when the KRW carrier lives in the persistence helper.

@@ -115,6 +115,64 @@
 		<string>Обновления заблокированы. Это действует со следующей перезагрузки.</string>
 		<key>Updates are not blocked.</key>
 		<string>Обновления не заблокированы.</string>
+		<key>This isn't supported on the iPhone 11 family and iPhone SE (2nd generation) on iOS 27 yet. Nothing was changed.</key>
+		<string>Это пока не поддерживается на семействе iPhone 11 и iPhone SE (2-го поколения) с iOS 27. Ничего не изменено.</string>
+		<key>The file could not be read.</key>
+		<string>Не удалось прочитать файл.</string>
+		<key>Parallax</key>
+		<string>Параллакс</string>
+		<key>AirDrop for Everyone</key>
+		<string>AirDrop для всех</string>
+		<key>Liquid Glass</key>
+		<string>Liquid Glass</string>
+		<key>Turn Off Parallax</key>
+		<string>Выключить параллакс</string>
+		<key>Restore Parallax</key>
+		<string>Вернуть параллакс</string>
+		<key>Remove the 10-Minute Limit</key>
+		<string>Снять ограничение в 10 минут</string>
+		<key>Restore the 10-Minute Limit</key>
+		<string>Вернуть ограничение в 10 минут</string>
+		<key>Remove Dock Highlight</key>
+		<string>Убрать блик с Dock</string>
+		<key>Remove Folder Highlights</key>
+		<string>Убрать блики с папок</string>
+		<key>Remove Widget Highlights</key>
+		<string>Убрать блики с виджетов</string>
+		<key>Remove Glass Shadows</key>
+		<string>Убрать тени стекла</string>
+		<key>Dock Without Glass</key>
+		<string>Dock без стекла</string>
+		<key>Lock Screen Without Glass</key>
+		<string>Экран блокировки без стекла</string>
+		<key>Apply Glass Settings</key>
+		<string>Применить настройки стекла</string>
+		<key>Restore All Glass</key>
+		<string>Вернуть всё стекло</string>
+		<key>Parallax is turned off. Respring now to apply?</key>
+		<string>Параллакс выключен. Выполнить респринг сейчас, чтобы применить?</string>
+		<key>Parallax is back to normal. Respring now to apply?</key>
+		<string>Параллакс снова работает как обычно. Выполнить респринг сейчас, чтобы применить?</string>
+		<key>Parallax is turned off.</key>
+		<string>Параллакс выключен.</string>
+		<key>Parallax is on.</key>
+		<string>Параллакс включён.</string>
+		<key>The 10-minute limit is removed. Now choose Everyone in the AirDrop settings.</key>
+		<string>Ограничение в 10 минут снято. Теперь выберите «Для всех» в настройках AirDrop.</string>
+		<key>The 10-minute limit is back. Check who can send to you in the AirDrop settings.</key>
+		<string>Ограничение в 10 минут возвращено. Проверьте в настройках AirDrop, кто может отправлять вам файлы.</string>
+		<key>The 10-minute limit is removed.</key>
+		<string>Ограничение в 10 минут снято.</string>
+		<key>The 10-minute limit is active.</key>
+		<string>Ограничение в 10 минут действует.</string>
+		<key>The glass settings are saved. Respring now to apply?</key>
+		<string>Настройки стекла сохранены. Выполнить респринг сейчас, чтобы применить?</string>
+		<key>The glass is back to normal. Respring now to apply?</key>
+		<string>Стекло снова обычное. Выполнить респринг сейчас, чтобы применить?</string>
+		<key>The switches now show the saved settings.</key>
+		<string>Переключатели теперь показывают сохранённые настройки.</string>
+		<key>Root Access needs kernel access. Pull down to start a run.</key>
+		<string>Для root-доступа нужен доступ к ядру. Потяните вниз, чтобы начать.</string>
 		<key>System Cleanup</key>
 		<string>Очистка системы</string>
 		<key>The Location Services request was superseded before it finished.</key>
@@ -201,6 +259,8 @@
 		<string>Сразу применять изменения установщика</string>
 		<key>Apply Lock Screen Duration</key>
 		<string>Применить время отображения экрана блокировки</string>
+		<key>Apply only this tweak now? The rest of the queue stays as it is.</key>
+		<string>Применить сейчас только этот твик? Остальная очередь останется без изменений.</string>
 		<key>Apply Now</key>
 		<string>Применить сейчас</string>
 		<key>Apply Pairing Override</key>
@@ -799,6 +859,12 @@
 		<string>Вернуть</string>
 		<key>Review Folders</key>
 		<string>Проверить папки</string>
+		<key>Close Cyanide?</key>
+		<string>Закрыть Cyanide?</string>
+		<key>Close Cyanide</key>
+		<string>Закрыть Cyanide</string>
+		<key>To apply more tweaks, close Cyanide and open it again. No restart is needed. Tweaks you turned on in this run stay queued; add anything else to the queue again.</key>
+		<string>Чтобы применить другие твики, закройте Cyanide и откройте снова. Перезагрузка не нужна. Твики, включённые в этом запуске, останутся в очереди; остальное добавьте снова.</string>
 		<key>Run Again</key>
 		<string>Запустить снова</string>
 		<key>Run Exploit</key>

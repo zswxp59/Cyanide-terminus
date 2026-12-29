@@ -20,7 +20,7 @@ def placeholders(text):
 def main():
     assert set(CS) == {"strings", "patterns"}
     assert list(CS["strings"]) == list(DE["strings"])
-    assert len(CS["strings"]) == 477
+    assert len(CS["strings"]) == len(DE["strings"]) == 510
     assert CS["patterns"] and len(CS["patterns"]) == len(DE["patterns"]) == 13
     for de, cs in zip(DE["patterns"], CS["patterns"]):
         assert de["pattern"] == cs["pattern"], de["pattern"]
